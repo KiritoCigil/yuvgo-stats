@@ -51,7 +51,7 @@
     onData: function (f) { onDataFns.push(f); },
     refresh: function () {},
     setLink: function () {},
-    colors: ['#6366f1', '#ec4899', '#0ea5e9', '#22c55e', '#f59e0b'],
+    colors: ['var(--yg-c1)', 'var(--yg-c2)', 'var(--yg-c3)', '#14B8A6', '#F59E0B'],
     _boot: function () {
       Object.keys(SRC).forEach(function (id) {
         d3.csv(SRC[id] + '?v=' + Date.now()).then(function (r) {
