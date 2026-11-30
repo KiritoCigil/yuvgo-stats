@@ -2,144 +2,207 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#03142A">
-<title>Статистика Yuvgo</title>
+<title>Yuvgo — статистика</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Lora:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
 :root {
-  --navy:#03142A; --cyan:#00BFFE; --blue:#0077B6; --ink:#03142A; --muted:#5D6B7C; --line:#E2E8EE; --paper:#FFFFFF; --field:#F5F7F9;
-  --up:#12805C; --down:#C8372D;
-  --yg-c1:#00BFFE; --yg-c2:#0077B6; --yg-c3:#03142A;
-  /* tokens the shared drawing code reads */
-  --color-fg:var(--ink); --color-fg-muted:var(--muted); --color-bad:var(--down); --color-ok:var(--up);
-  --cds-chart-grid:#EDF1F4; --cds-chart-axis:#C9D3DC; --cds-text-secondary:var(--muted);
-  --font:'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme:light;
+  --color-fg:#03142A; --color-fg-muted:#5A6B80; --color-bg:#EEF6FB; --color-panel:#FFFFFF;
+  --serif:"Lora", "Iowan Old Style", Georgia, serif; --sans:"Manrope", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --v1:#5AD6FF; --v2:#00A3E0; --brand:#00BFFE; --navy:#03142A; --ice:#BFEFFF; --up:#0E8A5F; --down:#D03A2E;
+  --yg-c1:#00BFFE; --yg-c2:#0A5FA8; --yg-c3:#03142A;
+  --glass:color-mix(in srgb, #ffffff 64%, transparent); --glass-2:color-mix(in srgb, #ffffff 82%, transparent);
+  --pill:color-mix(in srgb, #ffffff 86%, transparent); --pill-edge:color-mix(in srgb, #00A3E0 12%, transparent);
+  --rim:color-mix(in srgb, #ffffff 92%, transparent); --line:color-mix(in srgb, #03142A 8%, transparent); --muted:color-mix(in srgb, #03142A 58%, transparent);
+  --shadow:0 20px 50px -28px rgba(3, 60, 110, .38), 0 2px 8px -4px rgba(3, 60, 110, .12);
+  --glow-a:color-mix(in srgb, #00BFFE 34%, transparent); --glow-b:color-mix(in srgb, #2F6BFF 18%, transparent); --glow-c:color-mix(in srgb, #00D1C1 18%, transparent);
+  --r:26px; color-scheme:light;
 }
+@media (prefers-color-scheme: dark) { :root {
+  --color-fg:#EAF6FD; --color-fg-muted:#9DB4C8; --color-bg:#03142A; --color-panel:#0A2140;
+  --yg-c2:#3E8EF0; --yg-c3:#BFEFFF; --up:#4ADE9B; --down:#FF7A6E;
+  --glass:color-mix(in srgb, #ffffff 6%, transparent); --glass-2:color-mix(in srgb, #ffffff 10%, transparent);
+  --pill:color-mix(in srgb, #ffffff 9%, transparent); --pill-edge:color-mix(in srgb, #ffffff 10%, transparent);
+  --rim:color-mix(in srgb, #ffffff 15%, transparent); --line:color-mix(in srgb, #ffffff 9%, transparent); --muted:color-mix(in srgb, #EAF6FD 60%, transparent);
+  --shadow:0 20px 50px -28px rgba(0,0,0,.7), 0 2px 8px -4px rgba(0,0,0,.4);
+  --glow-a:color-mix(in srgb, #00BFFE 26%, transparent); --glow-b:color-mix(in srgb, #2F6BFF 22%, transparent); --glow-c:color-mix(in srgb, #00D1C1 12%, transparent);
+  color-scheme:dark;
+} }
 * { box-sizing:border-box; }
-html, body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
+html { overflow-x:hidden; }
+body { font:14px/1.45 var(--sans); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
 button, input { font:inherit; color:inherit; }
-.num { font-variant-numeric:tabular-nums; }
+#dash-root { max-width:1280px; margin:0 auto; padding:24px 16px 40px; }
+@media (min-width: 760px) { #dash-root { padding-left:32px; padding-right:32px; } }
 
-/* masthead */
-.top { background:var(--navy); color:#fff; }
-.top-in { max-width:1160px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-.top img { width:32px; height:32px; border-radius:8px; display:block; }
-.top h1 { margin:0; font-size:17px; font-weight:600; letter-spacing:0; }
-.top p { margin:0 0 0 auto; font-size:13px; color:#9FB4C8; }
+.cq { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:30px; }
+.cq-ambient { position:absolute; inset:-60px -30px; z-index:-1; pointer-events:none; overflow:hidden;
+  background:radial-gradient(40% 32% at 15% 8%, var(--glow-a), transparent 70%), radial-gradient(34% 28% at 88% 22%, var(--glow-b), transparent 70%),
+    radial-gradient(38% 30% at 30% 58%, var(--glow-c), transparent 70%), radial-gradient(42% 30% at 85% 75%, var(--glow-a), transparent 70%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 45%, #000 50%, transparent 100%); mask-image:radial-gradient(ellipse 80% 75% at 50% 45%, #000 50%, transparent 100%); }
 
-/* period bar */
-.bar { position:sticky; top:0; z-index:10; background:var(--paper); border-bottom:1px solid var(--line); }
-.bar-in { max-width:1160px; margin:0 auto; padding:12px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
-.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow-x:auto; max-width:100%; background:var(--paper); scrollbar-width:none; }
-.seg button { border:0; background:none; padding:7px 12px; font-size:13.5px; cursor:pointer; white-space:nowrap; border-left:1px solid var(--line); }
-.seg button:first-child { border-left:0; }
-.seg button:hover { background:var(--field); }
-.seg button.is-on { background:var(--navy); color:#fff; }
-.months { overflow-x:auto; max-width:100%; scrollbar-width:thin; }
-.yg-dates { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted); }
-.yg-date { display:flex; align-items:center; gap:6px; }
-.yg-date input { border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:var(--paper); color:var(--ink); font-size:13.5px; }
-.cmp { font-size:13px; color:var(--muted); }
-button:focus-visible, input:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+.cq-bento { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+.cq-bento.four { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.span-2 { grid-column:span 2; } .span-all { grid-column:1 / -1; }
+@media (max-width: 980px) { .cq-bento.four { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .cq-bento, .cq-bento.four { grid-template-columns:minmax(0, 1fr); } .span-2 { grid-column:auto; } }
 
-main { max-width:1160px; margin:0 auto; padding:28px 24px 48px; }
+.cq-card { position:relative; min-width:0; padding:20px; display:flex; flex-direction:column; gap:14px; background:var(--glass);
+  -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); border-radius:var(--r);
+  box-shadow:inset 0 0 0 1px var(--rim), inset 0 1px 0 var(--rim), var(--shadow); border:0; text-align:left; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cq-card { background:var(--color-panel); } }
+.cq-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.cq-card-top > div { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.cq-card h3 { margin:0; font-size:16.8px; font-weight:600; letter-spacing:-.01em; }
+.cq-insight { font-size:12px; color:var(--muted); min-height:1.2em; }
+.cq-insight b { color:var(--color-fg); font-weight:600; }
+.cq-tag { flex:none; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; font-size:12px; background:var(--glass-2); box-shadow:inset 0 0 0 1px var(--rim); white-space:nowrap; }
 
-/* blocks & cards */
-body { background:var(--field); }
-.pagehint { margin:0 0 20px; font-size:13.5px; color:var(--muted); max-width:90ch; }
-.blk { margin-bottom:28px; }
-.blk h2, .sec h2 { margin:0 0 12px; font-size:16px; font-weight:600; }
-.grid { display:grid; gap:14px; }
-.g4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
-.g3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-.kpi { display:flex; flex-direction:column; gap:6px; min-width:0; text-align:left; cursor:pointer; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 16px 12px; box-shadow:0 1px 2px rgba(3,20,42,.04); transition:border-color .15s, box-shadow .15s; }
-.kpi:hover { border-color:#C5D3DF; box-shadow:0 4px 14px -6px rgba(3,20,42,.18); }
-.kpi.is-active { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,191,254,.18); }
-.kpi-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-.yg-lbl { font-size:13.5px; color:var(--muted); line-height:1.3; }
-.yg-val { font-size:26px; font-weight:600; letter-spacing:-0.01em; line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.yg-val .yg-unit { font-size:13px; font-weight:500; color:var(--muted); margin-left:5px; letter-spacing:0; }
-.yg-delta { flex:none; font-size:12px; font-weight:600; line-height:1; padding:4px 7px; border-radius:6px; background:var(--field); color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.yg-delta:empty { display:none; }
-.yg-delta.yg-up { background:#E3F5EC; color:var(--up); }
-.yg-delta.yg-down { background:#FBE7E5; color:var(--down); }
-.spark { display:block; flex:1 1 34px; min-height:34px; margin-top:4px; position:relative; }
-.spark svg { position:absolute; left:0; bottom:0; overflow:visible; }
-.hero { grid-column:span 2; background:var(--navy); border-color:var(--navy); color:#fff; padding:18px 20px 16px; }
-.hero:hover { border-color:var(--navy); box-shadow:0 8px 24px -10px rgba(3,20,42,.5); }
-.hero.is-active { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,191,254,.35); }
-.hero .yg-lbl { color:#9FB4C8; font-size:14px; }
-.hero .yg-val { font-size:clamp(34px, 4.2vw, 46px); }
-.hero .yg-val .yg-unit { color:#9FB4C8; font-size:15px; }
-.hero .yg-delta { background:rgba(255,255,255,.1); color:#C9D6E2; }
-.hero .yg-delta.yg-up { background:rgba(46,204,138,.16); color:#5BE3A4; }
-.hero .yg-delta.yg-down { background:rgba(255,107,94,.16); color:#FF8A7E; }
-.split { display:block; margin-top:8px; --yg-c2:#2E8FD9; --yg-c3:#B9ECFF; }
-.sp-bar { display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px; background:rgba(255,255,255,.08); }
-.sp-bar span { min-width:3px; }
-.sp-legend { margin:12px 0 0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
-.sp-legend div { min-width:0; }
-.sp-legend dt { font-size:12.5px; color:#9FB4C8; display:flex; gap:6px; align-items:baseline; line-height:1.3; }
-.sp-legend dt i { width:8px; height:8px; border-radius:2px; flex:none; }
-.sp-legend dd { white-space:nowrap; margin:3px 0 0; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; }
-.sp-legend small { font-size:12px; font-weight:500; color:#9FB4C8; margin-left:4px; }
+/* header */
+.cq-head { justify-content:center; padding:30px; }
+.cq-live { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:5px 14px 5px 10px; border-radius:999px; font-size:12px; background:var(--glass-2); box-shadow:inset 0 0 0 1px var(--rim); }
+.cq-live i { width:8px; height:8px; border-radius:50%; background:var(--brand); box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
+.cq-head h1 { display:flex; align-items:center; gap:14px; font-family:var(--serif); font-weight:400; font-size:42px; line-height:1.02; margin:0; letter-spacing:-.02em; }
+.cq-head h1 img { width:44px; height:44px; border-radius:12px; box-shadow:0 8px 20px -8px rgba(0,163,224,.7); }
+.cq-lede { margin:0; color:color-mix(in srgb, var(--color-fg) 75%, transparent); max-width:60ch; line-height:1.55; font-size:15px; }
+.cq-lede b { color:var(--color-fg); font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
 
-/* charts */
-.sec { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:14px; box-shadow:0 1px 2px rgba(3,20,42,.04); min-width:0; }
-.sec .yg-t th { border-bottom-color:var(--line); }
-.sec h2 { margin:0 0 4px; font-size:17px; font-weight:600; }
-.hint { margin:0 0 14px; font-size:13px; color:var(--muted); }
-.yg-chart { position:relative; min-height:240px; }
-.yg-chart text { fill:var(--muted); font-size:12px; font-family:var(--font); }
-.yg-tip { position:absolute; pointer-events:none; background:var(--navy); color:#fff; border-radius:6px; padding:7px 10px; font-size:12.5px; white-space:nowrap; z-index:2; font-variant-numeric:tabular-nums; }
-.yg-tip .m { color:#9FB4C8; }
-.yg-legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); margin-bottom:10px; }
-.yg-sw { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+/* period */
+.cq-period { position:sticky; top:10px; z-index:20; padding:12px 14px; gap:10px; }
+.cq-prow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.cq-plab { font-size:12px; color:var(--muted); margin-right:4px; }
+.yg-chip { border:0; cursor:pointer; padding:7px 14px; border-radius:999px; font-size:13px; background:var(--pill); box-shadow:inset 0 0 0 1px var(--pill-edge); white-space:nowrap; }
+.yg-chip:hover { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--v2) 45%, transparent); }
+.yg-chip.is-on { background:linear-gradient(180deg, var(--v1), var(--v2)); color:#03142A; font-weight:600; box-shadow:inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent), 0 8px 18px -8px var(--v2); }
+.yg-months { display:flex; flex-wrap:wrap; gap:6px; }
+.yg-dates { display:flex; align-items:center; gap:8px; }
+.yg-date { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+.yg-date input { border:0; border-radius:999px; padding:6px 12px; background:var(--pill); box-shadow:inset 0 0 0 1px var(--pill-edge); font-size:13px; }
+.cq-cmp { font-size:12px; color:var(--muted); }
+.cq-cmp b { color:var(--color-fg); font-weight:600; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
 
-/* tables */
-.twocol { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; } .twocol .sec { margin-bottom:0; } .twocol { margin-bottom:14px; }
-.yg-tw { overflow-x:auto; }
-.yg-t { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
-.yg-t th { text-align:left; font-weight:500; font-size:13px; color:var(--muted); padding:8px 8px 8px 0; border-bottom:1px solid var(--ink); white-space:nowrap; }
-.yg-t td { padding:9px 8px 9px 0; border-bottom:1px solid var(--line); }
-.yg-t .n { text-align:right; white-space:nowrap; padding-right:0; padding-left:12px; }
-.yg-bad { color:var(--down); font-weight:600; }
-.yg-empty { font-size:13px; color:var(--muted); margin:10px 0 0; }
+/* ring */
+.cq-ringcard { align-items:center; justify-content:center; text-align:center; }
+.cq-ringcard .cq-card-top { align-self:stretch; text-align:left; }
+.cq-ring { width:170px; height:170px; }
+.cq-ring svg { width:100%; height:100%; display:block; overflow:visible; }
+.cq-ring .pct { font-family:var(--serif); font-size:38px; }
+.cq-ringfoot { font-size:12px; color:var(--muted); }
+.cq-ringfoot b { color:var(--color-fg); font-weight:600; }
 
-details { margin-top:24px; font-size:13.5px; color:var(--muted); max-width:72ch; }
-details summary { cursor:pointer; color:var(--ink); font-weight:500; }
-details b { color:var(--ink); font-weight:600; }
-.dash-skeleton:empty::before { content:"—"; color:var(--line); }
+/* KPI */
+.cq-kpi { gap:10px; cursor:pointer; }
+.cq-kpi.is-active { box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 80%, transparent), inset 0 1px 0 var(--rim), 0 18px 40px -22px var(--v2); }
+.cq-kpi-label { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted); }
+.cq-kpi-ico { width:30px; height:30px; border-radius:10px; display:grid; place-items:center; flex:none; background:color-mix(in srgb, var(--k) 22%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent); }
+.cq-kpi-ico i { width:10px; height:10px; border-radius:50%; background:var(--k); }
+.cq-kpi-value { font-family:var(--serif); font-weight:400; font-size:34px; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.01em; white-space:nowrap; }
+.cq-kpi-value .yg-unit { font-family:var(--sans); font-size:13px; color:var(--muted); margin-left:6px; letter-spacing:0; }
+.cq-kpi.sm .cq-kpi-value { font-size:28px; }
+.cq-kpi-note { font-size:12px; color:var(--muted); }
+.yg-delta { font-weight:600; font-variant-numeric:tabular-nums; }
+.yg-delta.yg-up { color:var(--up); } .yg-delta.yg-down { color:var(--down); }
 
-@media (max-width: 1000px) { .g4 { grid-template-columns:repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns:repeat(2, minmax(0, 1fr)); } .twocol { grid-template-columns:1fr; } }
-@media (max-width: 520px) { .g4, .g3 { grid-template-columns:1fr; } .hero { grid-column:auto; } .yg-val { font-size:24px; } }
-@media (max-width: 560px) {
-  .top-in, .bar-in, main { padding-left:16px; padding-right:16px; }
-  .top p { margin-left:0; width:100%; }
-  .bar { position:static; }
-  .sp-legend { grid-template-columns:1fr; gap:8px; }
-  .sp-legend div { display:flex; justify-content:space-between; align-items:baseline; }
+/* sections */
+.cq-section { display:flex; flex-direction:column; gap:14px; }
+.cq-sec-head h2 { margin:0; font-family:var(--serif); font-weight:400; font-size:24px; letter-spacing:-.015em; }
+.cq-sec-head p { margin:2px 0 0; color:var(--muted); font-size:12px; max-width:66ch; }
+
+/* pill columns (trend) */
+.cq-trend { flex:1 1 auto; display:flex; flex-direction:column; }
+.cq-cols { display:flex; align-items:stretch; gap:clamp(3px, 1vw, 14px); min-height:240px; flex:1 1 auto; }
+.cq-col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:default; }
+.cq-col.click { cursor:pointer; }
+.cq-col-val { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; min-height:1.3em; }
+.cq-col-val b { color:var(--color-fg); font-weight:600; }
+.cq-pill { position:relative; flex:1 1 auto; width:min(100%, 56px); min-height:150px; border-radius:999px; background:var(--pill); box-shadow:inset 0 0 0 1px var(--pill-edge), inset 0 2px 6px color-mix(in srgb, var(--color-fg) 6%, transparent); overflow:hidden; display:flex; align-items:flex-end; }
+.cq-pill-fill { width:100%; border-radius:999px; min-height:6px; background:color-mix(in srgb, var(--v2) 30%, var(--pill)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--v2) 18%, transparent); }
+.cq-pill-fill.lead { background:linear-gradient(180deg, var(--v1), var(--v2)); box-shadow:inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent), 0 10px 24px -10px var(--v2); }
+.cq-col-lab { font-size:11px; color:var(--muted); text-align:center; line-height:1.2; min-height:1.2em; white-space:nowrap; }
+.cq-cols.dense .cq-col-val { display:none; }
+.cq-cols.dense .cq-pill { border-radius:6px; } .cq-cols.dense .cq-pill-fill { border-radius:6px; }
+.cq-tip { position:absolute; pointer-events:none; z-index:5; padding:8px 12px; border-radius:14px; font-size:12px; white-space:nowrap; background:var(--glass-2); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); box-shadow:inset 0 0 0 1px var(--rim), var(--shadow); font-variant-numeric:tabular-nums; }
+.cq-tip span { color:var(--muted); }
+.cq-metrics { display:flex; flex-wrap:wrap; gap:6px; }
+
+/* bars */
+.cq-bars { display:flex; flex-direction:column; gap:14px; }
+.cq-row { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:6px 8px; align-items:baseline; }
+.cq-row-label { min-width:0; overflow-wrap:anywhere; }
+.cq-row-val { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cq-row-val b { color:var(--color-fg); font-weight:600; }
+.cq-row-val .bad { color:var(--down); font-weight:600; }
+.cq-track { grid-column:1 / -1; height:12px; border-radius:999px; background:var(--pill); box-shadow:inset 0 0 0 1px var(--pill-edge); overflow:hidden; }
+.cq-fill { height:100%; border-radius:999px; min-width:12px; background:color-mix(in srgb, var(--v2) 28%, var(--pill)); }
+.cq-fill.lead { background:linear-gradient(90deg, var(--v1), var(--v2)); box-shadow:0 4px 12px -6px var(--v2); }
+.cq-empty { color:var(--muted); font-size:12px; margin:0; }
+
+/* donut */
+.cq-donut-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.cq-donut { width:190px; height:190px; }
+.cq-donut svg { width:100%; height:100%; display:block; overflow:visible; }
+.cq-donut .mid { font-family:var(--serif); font-size:22px; }
+.cq-legend { align-self:stretch; display:flex; flex-direction:column; gap:8px; }
+.cq-leg { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:10px; }
+.cq-leg i { width:12px; height:12px; border-radius:4px; }
+.cq-leg span:last-child { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cq-leg span:last-child b { color:var(--color-fg); font-weight:600; }
+
+/* table */
+.cq-tablewrap { overflow-x:auto; }
+.cq-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.cq-table th { text-align:left; font-weight:600; color:var(--muted); font-size:12px; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.cq-table td { padding:12px 10px; border-bottom:1px solid var(--line); }
+.cq-table tbody tr:last-child td { border-bottom:0; }
+.cq-table .num { text-align:right; white-space:nowrap; }
+
+details.cq-card summary { cursor:pointer; font-weight:600; }
+details.cq-card p { margin:8px 0 0; color:var(--muted); font-size:13px; max-width:80ch; }
+details.cq-card b { color:var(--color-fg); }
+.cq-foot { font-size:12px; color:var(--muted); margin:0; text-align:center; }
+.dash-skeleton:empty::before { content:"—"; color:var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cq-card { animation:cq-rise .9s cubic-bezier(.2,.8,.2,1) both; transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; }
+  .cq-bento > :nth-child(2) { animation-delay:.06s; } .cq-bento > :nth-child(3) { animation-delay:.12s; } .cq-bento > :nth-child(4) { animation-delay:.18s; }
+  @keyframes cq-rise { from { transform:translateY(16px) scale(.98); filter:blur(6px); } to { transform:none; filter:none; } }
+  .cq-kpi:hover { transform:translateY(-3px); }
+  .cq-live i { animation:cq-pulse 2s ease-out infinite; }
+  @keyframes cq-pulse { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--brand) 70%, transparent); } 80%, 100% { box-shadow:0 0 0 9px transparent; } }
+  .cq-anim .cq-pill-fill { animation:cq-up 1s cubic-bezier(.2,.9,.25,1.12) both; animation-delay:calc(var(--i, 0) * 25ms + .1s); }
+  @keyframes cq-up { from { transform:scaleY(.05); transform-origin:bottom; } to { transform:none; } }
+  .cq-anim .cq-fill { animation:cq-grow 1s cubic-bezier(.2,.9,.25,1.1) both; animation-delay:calc(var(--i, 0) * 60ms + .1s); transform-origin:left center; }
+  @keyframes cq-grow { from { transform:scaleX(.04); } to { transform:none; } }
 }
-@media print { .bar { position:static; } .top { background:#fff; color:var(--ink); } }
+@media (max-width: 760px) { .cq-period { position:static; } .cq-head { padding:22px; } .cq-head h1 { font-size:32px; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <img src="https://admin.yuvgo.uz/logo.png" alt="Yuvgo" width="32" height="32">
-    <h1>Статистика Yuvgo</h1>
-    <p id="upd">Загружаем данные…</p>
-  </div>
-</header>
+<div id="dash-root">
+<div class="cq">
+  <div class="cq-ambient" aria-hidden="true"></div>
 
-<nav class="bar" id="period" aria-label="Период">
-  <div class="bar-in">
-    <div class="seg" role="group" aria-label="Быстрый выбор периода">
+  <div class="cq-bento" id="top">
+    <header class="cq-card cq-head span-2" id="summary">
+      <span class="cq-live"><i></i><span id="upd">Загружаем данные…</span></span>
+      <h1><img src="https://admin.yuvgo.uz/logo.png" alt="" width="44" height="44">Yuvgo — статистика</h1>
+      <p class="cq-lede" id="takeaway">За <b data-draw="plabel">—</b> Yuvgo получил <b><span data-draw="kv" data-metric="cash_total" data-bare="1">—</span> UZS</b> живых денег: тарифы — <b data-draw="kv" data-metric="plan_revenue" data-bare="1">—</b>, самомойки — <b data-draw="kv" data-metric="selfwash_cash" data-bare="1">—</b>. Новых пользователей — <b data-draw="kv" data-metric="new_users" data-bare="1">—</b>.</p>
+    </header>
+    <div class="cq-card cq-ringcard" id="conversion">
+      <div class="cq-card-top"><div><h3>Успешные оплаты тарифов</h3><span class="cq-insight">от всех попыток оплатить</span></div></div>
+      <div class="cq-ring" data-draw="ring" data-source="period" role="img" aria-label="Доля успешных оплат тарифов"></div>
+      <span class="cq-ringfoot"><b data-draw="kv" data-metric="plan_n" data-bare="1">—</b> покупок, <span data-draw="kd-text" data-metric="plan_conv"></span></span>
+    </div>
+  </div>
+
+  <div class="cq-card cq-period" id="period" aria-label="Период">
+    <div class="cq-prow"><span class="cq-plab">Период</span>
       <button type="button" class="yg-chip" data-preset="last7">7 дней</button>
       <button type="button" class="yg-chip" data-preset="last30">30 дней</button>
       <button type="button" class="yg-chip" data-preset="q">90 дней</button>
@@ -147,174 +210,112 @@ details b { color:var(--ink); font-weight:600; }
       <button type="button" class="yg-chip" data-preset="prevm">Прошлый месяц</button>
       <button type="button" class="yg-chip" data-preset="all">Всё время</button>
     </div>
-    <div class="seg months" role="group" aria-label="Месяц" data-draw="months" data-source="daily"></div>
-    <div class="yg-dates" data-draw="dates"></div>
-  </div>
-</nav>
-
-<main>
-  <p class="pagehint">Цифры за выбранный период. Бейдж — изменение к предыдущему периоду такой же длины (<span data-draw="pcomp">—</span>). Нажмите на карточку, чтобы открыть её график ниже.</p>
-
-  <section class="blk" id="kpi-money">
-    <h2>Деньги</h2>
-    <div class="grid g4">
-      <button type="button" class="yg-card kpi hero" data-metric="cash_total">
-        <span class="kpi-top"><span class="yg-lbl">Живые деньги за <span data-draw="plabel">—</span></span><span class="yg-delta" data-draw="kd" data-metric="cash_total"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="cash_total"></span>
-        <span class="split" data-draw="split" data-source="period"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="plan_revenue">
-        <span class="kpi-top"><span class="yg-lbl">Выручка тарифов</span><span class="yg-delta" data-draw="kd" data-metric="plan_revenue"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_revenue"></span>
-        <span class="spark" data-draw="spark" data-metric="plan_revenue" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="selfwash_cash">
-        <span class="kpi-top"><span class="yg-lbl">Деньги самомоек</span><span class="yg-delta" data-draw="kd" data-metric="selfwash_cash"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="selfwash_cash"></span>
-        <span class="spark" data-draw="spark" data-metric="selfwash_cash" aria-hidden="true"></span>
-      </button>
-    </div>
-  </section>
-
-  <section class="blk" id="kpi-users">
-    <h2>Клиенты и тарифы</h2>
-    <div class="grid g4">
-      <button type="button" class="yg-card kpi" data-metric="new_users">
-        <span class="kpi-top"><span class="yg-lbl">Новые пользователи</span><span class="yg-delta" data-draw="kd" data-metric="new_users"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="new_users"></span>
-        <span class="spark" data-draw="spark" data-metric="new_users" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="users_total">
-        <span class="kpi-top"><span class="yg-lbl">Всего пользователей</span><span class="yg-delta" data-draw="kd" data-metric="users_total"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="users_total"></span>
-        <span class="spark" data-draw="spark" data-metric="users_total" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="plan_n">
-        <span class="kpi-top"><span class="yg-lbl">Покупки тарифов</span><span class="yg-delta" data-draw="kd" data-metric="plan_n"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_n"></span>
-        <span class="spark" data-draw="spark" data-metric="plan_n" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="plan_buyers">
-        <span class="kpi-top"><span class="yg-lbl">Покупатели тарифов</span><span class="yg-delta" data-draw="kd" data-metric="plan_buyers"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_buyers"></span>
-        <span class="spark" data-draw="spark" data-metric="plan_buyers" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="avg_check">
-        <span class="kpi-top"><span class="yg-lbl">Средний чек тарифа</span><span class="yg-delta" data-draw="kd" data-metric="avg_check"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="avg_check"></span>
-        <span class="spark" data-draw="spark" data-metric="avg_check" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="plan_conv">
-        <span class="kpi-top"><span class="yg-lbl">Успешные оплаты тарифов</span><span class="yg-delta" data-draw="kd" data-metric="plan_conv"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_conv"></span>
-        <span class="spark" data-draw="spark" data-metric="plan_conv" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="gifted_subs">
-        <span class="kpi-top"><span class="yg-lbl">Подписки без оплаты</span><span class="yg-delta" data-draw="kd" data-metric="gifted_subs"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="gifted_subs"></span>
-        <span class="spark" data-draw="spark" data-metric="gifted_subs" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="visits_n">
-        <span class="kpi-top"><span class="yg-lbl">Визиты по подписке</span><span class="yg-delta" data-draw="kd" data-metric="visits_n"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="visits_n"></span>
-        <span class="spark" data-draw="spark" data-metric="visits_n" aria-hidden="true"></span>
-      </button>
-    </div>
-  </section>
-
-  <section class="blk" id="kpi-self">
-    <h2>Самомойки</h2>
-    <div class="grid g3">
-      <button type="button" class="yg-card kpi" data-metric="topups_n">
-        <span class="kpi-top"><span class="yg-lbl">Пополнения баланса</span><span class="yg-delta" data-draw="kd" data-metric="topups_n"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="topups_n"></span>
-        <span class="spark" data-draw="spark" data-metric="topups_n" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="topups_sum">
-        <span class="kpi-top"><span class="yg-lbl">Сумма пополнений</span><span class="yg-delta" data-draw="kd" data-metric="topups_sum"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="topups_sum"></span>
-        <span class="spark" data-draw="spark" data-metric="topups_sum" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="launches_n">
-        <span class="kpi-top"><span class="yg-lbl">Запуски боксов</span><span class="yg-delta" data-draw="kd" data-metric="launches_n"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_n"></span>
-        <span class="spark" data-draw="spark" data-metric="launches_n" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="launches_sum">
-        <span class="kpi-top"><span class="yg-lbl">Оборот запусков</span><span class="yg-delta" data-draw="kd" data-metric="launches_sum"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_sum"></span>
-        <span class="spark" data-draw="spark" data-metric="launches_sum" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="launches_card_sum">
-        <span class="kpi-top"><span class="yg-lbl">Запуски: оплата картой</span><span class="yg-delta" data-draw="kd" data-metric="launches_card_sum"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_card_sum"></span>
-        <span class="spark" data-draw="spark" data-metric="launches_card_sum" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="yg-card kpi" data-metric="launches_balance_sum">
-        <span class="kpi-top"><span class="yg-lbl">Запуски: списано с баланса</span><span class="yg-delta" data-draw="kd" data-metric="launches_balance_sum"></span></span>
-        <span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_balance_sum"></span>
-        <span class="spark" data-draw="spark" data-metric="launches_balance_sum" aria-hidden="true"></span>
-      </button>
-    </div>
-  </section>
-
-  <section class="sec" id="trend">
-    <h2 data-draw="trend-title">—</h2>
-    <p class="hint">До 62 дней — по дням, длиннее — по месяцам. Нажмите на месяц, чтобы открыть его.</p>
-    <div class="yg-chart" data-draw="trend" data-source="series"></div>
-  </section>
-
-  <section class="sec" id="mix">
-    <h2>Состав денег</h2>
-    <div class="yg-legend"><span><i class="yg-sw" data-sw="0"></i>Тарифы</span><span><i class="yg-sw" data-sw="1"></i>Пополнения баланса</span><span><i class="yg-sw" data-sw="2"></i>Запуски картой</span></div>
-    <div class="yg-chart" data-draw="mix" data-source="series"></div>
-  </section>
-
-  <div class="twocol">
-    <section class="sec" id="plans">
-      <h2>Тарифы</h2>
-      <div class="yg-tw">
-        <table class="yg-t" data-source="plans_p" data-row-key="plan">
-          <thead><tr><th data-field="plan">Тариф</th><th class="n" data-field="purchases">Покупок</th><th class="n" data-field="revenue">Выручка, UZS</th></tr></thead>
-          <tbody data-draw="t-plans"></tbody>
-        </table>
-        <p class="yg-empty" data-empty="plans" hidden>За этот период тарифы не покупали.</p>
-      </div>
-    </section>
-    <section class="sec" id="providers">
-      <h2>Платёжные системы</h2>
-      <div class="yg-tw">
-        <table class="yg-t" data-source="prov_p" data-row-key="provider">
-          <thead><tr><th data-field="provider">Система</th><th class="n" data-field="attempts">Попыток</th><th class="n" data-field="success">Успешно</th><th class="n" data-field="conv">%</th><th class="n" data-field="success_sum">Сумма, UZS</th></tr></thead>
-          <tbody data-draw="t-prov"></tbody>
-        </table>
-        <p class="yg-empty" data-empty="prov" hidden>Попыток оплаты тарифов не было.</p>
-      </div>
-    </section>
+    <div class="cq-prow"><span class="cq-plab">Месяц</span><div class="yg-months" data-draw="months" data-source="daily"></div></div>
+    <div class="cq-prow"><span class="cq-plab">Свои даты</span><div class="yg-dates" data-draw="dates"></div><span class="cq-cmp">сравниваем с <b data-draw="pcomp">—</b></span></div>
   </div>
 
-  <section class="sec" id="partners">
-    <h2>Партнёры</h2>
-    <div class="yg-tw">
-      <table class="yg-t" data-source="part_p" data-row-key="partner">
-        <thead><tr><th data-field="partner">Мойка</th><th class="n" data-field="sub_visits">Визиты по подписке</th><th class="n" data-field="launches_n">Запуски самомойки</th><th class="n" data-field="launches_sum">Оборот запусков, UZS</th></tr></thead>
-        <tbody data-draw="t-part"></tbody>
-      </table>
-      <p class="yg-empty" data-empty="part" hidden>За этот период активности у партнёров не было.</p>
+  <div class="cq-bento four" id="kpis" aria-label="Главные цифры">
+    <button type="button" class="cq-card cq-kpi yg-card" data-metric="cash_total" style="--k: var(--brand)">
+      <span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Живые деньги</span>
+      <span class="cq-kpi-value" data-draw="kv" data-metric="cash_total"></span>
+      <span class="cq-kpi-note" data-draw="kd-text" data-metric="cash_total"></span>
+    </button>
+    <button type="button" class="cq-card cq-kpi yg-card" data-metric="plan_revenue" style="--k: #0A5FA8">
+      <span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Выручка тарифов</span>
+      <span class="cq-kpi-value" data-draw="kv" data-metric="plan_revenue"></span>
+      <span class="cq-kpi-note" data-draw="kd-text" data-metric="plan_revenue"></span>
+    </button>
+    <button type="button" class="cq-card cq-kpi yg-card" data-metric="selfwash_cash" style="--k: #00D1C1">
+      <span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Деньги самомоек</span>
+      <span class="cq-kpi-value" data-draw="kv" data-metric="selfwash_cash"></span>
+      <span class="cq-kpi-note" data-draw="kd-text" data-metric="selfwash_cash"></span>
+    </button>
+    <button type="button" class="cq-card cq-kpi yg-card" data-metric="new_users" style="--k: #7A8BFF">
+      <span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Новые пользователи</span>
+      <span class="cq-kpi-value" data-draw="kv" data-metric="new_users"></span>
+      <span class="cq-kpi-note" data-draw="kd-text" data-metric="new_users"></span>
+    </button>
+  </div>
+
+  <section class="cq-section" id="dynamics">
+    <div class="cq-sec-head"><h2>Динамика</h2><p>Нажмите на любую карточку с цифрой — график покажет её внутри периода. До 62 дней — по дням, длиннее — по месяцам.</p></div>
+    <div class="cq-bento">
+      <div class="cq-card span-2" id="trend">
+        <div class="cq-card-top"><div><h3 data-draw="trend-title">—</h3><span class="cq-insight" data-draw="trend-ins"></span></div><span class="cq-tag" data-draw="trend-tag">по дням</span></div>
+        <div class="cq-trend" data-draw="trend" data-source="series" role="img" aria-label="Динамика выбранного показателя"></div>
+      </div>
+      <div class="cq-card" id="mix">
+        <div class="cq-card-top"><div><h3>Состав денег</h3><span class="cq-insight">откуда пришли живые деньги</span></div></div>
+        <div class="cq-donut-wrap" data-draw="donut" data-source="period" role="img" aria-label="Состав живых денег"></div>
+      </div>
     </div>
   </section>
 
-  <details id="notes">
+  <section class="cq-section" id="clients">
+    <div class="cq-sec-head"><h2>Клиенты и тарифы</h2><p>Кто покупает подписку и как проходит оплата.</p></div>
+    <div class="cq-bento four">
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="users_total" style="--k: #7A8BFF"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Всего пользователей</span><span class="cq-kpi-value" data-draw="kv" data-metric="users_total"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="users_total"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="plan_buyers" style="--k: var(--brand)"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Покупатели тарифов</span><span class="cq-kpi-value" data-draw="kv" data-metric="plan_buyers"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="plan_buyers"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="avg_check" style="--k: #0A5FA8"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Средний чек тарифа</span><span class="cq-kpi-value" data-draw="kv" data-metric="avg_check"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="avg_check"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="visits_n" style="--k: #00D1C1"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Визиты по подписке</span><span class="cq-kpi-value" data-draw="kv" data-metric="visits_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="visits_n"></span></button>
+    </div>
+    <div class="cq-bento">
+      <div class="cq-card span-2" id="plans">
+        <div class="cq-card-top"><div><h3>Тарифы</h3><span class="cq-insight" data-draw="ins-plans"></span></div><span class="cq-tag">выручка, UZS</span></div>
+        <div class="cq-bars" data-draw="bars-plans" data-source="plans_p"></div>
+      </div>
+      <div class="cq-card" id="providers">
+        <div class="cq-card-top"><div><h3>Платёжные системы</h3><span class="cq-insight">доля успешных оплат тарифов</span></div></div>
+        <div class="cq-bars" data-draw="bars-prov" data-source="prov_p"></div>
+        <span class="cq-insight">Подписок без оплаты за период: <b data-draw="kv" data-metric="gifted_subs" data-bare="1">—</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cq-section" id="selfwash">
+    <div class="cq-sec-head"><h2>Самомойки</h2><p>Пополнения баланса в приложении и запуски боксов.</p></div>
+    <div class="cq-bento four">
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="topups_sum" style="--k: var(--brand)"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Сумма пополнений</span><span class="cq-kpi-value" data-draw="kv" data-metric="topups_sum"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="topups_sum"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="topups_n" style="--k: #7A8BFF"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Пополнений</span><span class="cq-kpi-value" data-draw="kv" data-metric="topups_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="topups_n"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="launches_sum" style="--k: #0A5FA8"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Оборот запусков</span><span class="cq-kpi-value" data-draw="kv" data-metric="launches_sum"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="launches_sum"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="launches_n" style="--k: #00D1C1"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Запусков боксов</span><span class="cq-kpi-value" data-draw="kv" data-metric="launches_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="launches_n"></span></button>
+    </div>
+    <div class="cq-bento">
+      <div class="cq-card span-2" id="partners-top">
+        <div class="cq-card-top"><div><h3>Самомойки по обороту</h3><span class="cq-insight" data-draw="ins-part"></span></div><span class="cq-tag">оборот, UZS</span></div>
+        <div class="cq-bars" data-draw="bars-part" data-source="part_p"></div>
+      </div>
+      <div class="cq-card" id="pay-split">
+        <div class="cq-card-top"><div><h3>Чем платят за запуск</h3><span class="cq-insight">картой сразу или с баланса</span></div></div>
+        <div class="cq-donut-wrap" data-draw="donut-pay" data-source="period" role="img" aria-label="Запуски: картой и с баланса"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cq-section" id="partners">
+    <div class="cq-sec-head"><h2>Все партнёры</h2><p>Визиты по подписке и запуски самомоек за период.</p></div>
+    <div class="cq-card">
+      <div class="cq-tablewrap">
+        <table class="cq-table" data-source="part_p" data-row-key="partner">
+          <thead><tr><th data-field="partner">Мойка</th><th class="num" data-field="sub_visits">Визиты по подписке</th><th class="num" data-field="launches_n">Запуски</th><th class="num" data-field="launches_sum">Оборот, UZS</th></tr></thead>
+          <tbody data-draw="t-part"></tbody>
+        </table>
+        <p class="cq-empty" data-empty="part" hidden>За этот период активности у партнёров не было.</p>
+      </div>
+    </div>
+  </section>
+
+  <details class="cq-card" id="notes">
     <summary>Как считаются показатели</summary>
-    <p>Даты по времени Ташкента, границы периода включительно. Учтены только успешные оплаты.</p>
+    <p>Даты по времени Ташкента, границы периода включительно. Учтены только успешные оплаты. Сравнение — с предыдущим периодом такой же длины.</p>
     <p><b>Живые деньги</b> — выручка тарифов, пополнения баланса самомоек и запуски боксов, оплаченные картой. Запуски с баланса не прибавляются: эти деньги уже вошли в пополнения.</p>
     <p><b>Успешные оплаты тарифов</b> — доля успешных среди всех попыток оплаты. Перед покупкой часто бывает 1–3 неудачные попытки, чаще всего через Ipak Yo'li.</p>
-    <p><b>Покупатели тарифов</b> считаются по обезличенному номеру, без телефонов и имён.</p>
-    <p><b>Подписки без оплаты</b> — активные подписки, для которых в том же месяце нет оплаты того же тарифа: ручная выдача, промо, тесты.</p>
-    <p>Две февральские покупки «Oylik - 10» на 3 000 000 UZS и одна июльская на 1 000 UZS похожи на тестовые.</p>
-    <p>Данные с 6 февраля 2026; пополнения баланса — с сентября, запуски боксов — с 19 августа. Обновляются раз в день из admin.yuvgo.uz, текущий день может быть неполным.</p>
+    <p><b>Покупатели тарифов</b> считаются по обезличенному номеру, без телефонов и имён. <b>Подписки без оплаты</b> — активные подписки без оплаты того же тарифа в том же месяце: ручная выдача, промо, тесты.</p>
+    <p>Две февральские покупки «Oylik - 10» на 3 000 000 UZS и одна июльская на 1 000 UZS похожи на тестовые. Пополнения баланса — с сентября 2026, запуски боксов — с 19 августа 2026.</p>
   </details>
-</main>
+  <p class="cq-foot">Данные обновляются раз в день из админки Yuvgo; текущий день может быть неполным.</p>
+</div>
+</div>
 
 <script src="scripts/shim.js"></script>
 <script>
@@ -442,7 +443,7 @@ document.querySelectorAll('[data-preset]').forEach(function (b) {
   b.addEventListener('click', function () { var p = YGU.presets(YGU.bounds())[b.dataset.preset]; if (p) ygSet(p.from, p.to); });
 });
 document.querySelectorAll('.yg-card').forEach(function (c) {
-  c.addEventListener('click', function () { YG.metric = c.dataset.metric; YGU.syncCards(); dash.draw('trend'); dash.draw('trend-title'); dash.draw('spark'); });
+  c.addEventListener('click', function () { YG.metric = c.dataset.metric; YGU.syncCards(); dash.draw('trend'); dash.draw('trend-title'); });
 });
 document.querySelectorAll('.yg-sw').forEach(function (s) { s.style.background = dash.colors[+s.dataset.sw]; });
 YGU.syncCards();
@@ -521,157 +522,172 @@ dash.draw('kv', function (el) {
   el.replaceChildren.apply(el, parts);
 });
 
-dash.draw('kd', function (el) {
-  var k = el.dataset.metric, d = dash.data('period');
-  if (d.status !== 'ok' || !d.data) { el.textContent = ''; el.className = 'yg-delta'; return; }
-  var row = d.data.filter(function (r) { return r.metric === k; })[0];
-  if (!row || row.prev === null) { el.textContent = '—'; el.className = 'yg-delta'; return; }
+
+var ANIM = window.ANIM || {};
+var MOTION = !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var NS = 'http://www.w3.org/2000/svg';
+function svgEl(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+function periodRow(k) { var d = dash.data('period'); if (d.status !== 'ok' || !d.data) return null; return d.data.filter(function (r) { return r.metric === k; })[0] || null; }
+function pctOf(v, t) { return t ? Math.round(100 * v / t) : 0; }
+
+dash.draw('kd-text', function (el) {
+  var k = el.dataset.metric, row = periodRow(k);
+  if (!row) { el.textContent = ''; return; }
+  if (row.prev === null) { el.textContent = 'раньше данных нет'; return; }
   var pp = k === 'plan_conv', val = pp ? row.change_abs : row.change_pct;
-  var s = document.createElement('span');
-  s.setAttribute('data-source', 'period'); s.setAttribute('data-field', pp ? 'change_abs' : 'change_pct'); s.setAttribute('data-where', 'metric=' + YGU.enc(k));
-  var t = document.createElement('span');
-  if (val === null) { s.textContent = 'было 0'; el.className = 'yg-delta'; }
-  else {
-    s.textContent = (val > 0 ? '+' : val < 0 ? '−' : '') + Math.abs(val) + (pp ? ' п.п.' : '%');
-    var good = YGU.NEUTRAL[k] ? 0 : val;
-    el.className = 'yg-delta' + (good > 0 ? ' yg-up' : good < 0 ? ' yg-down' : '');
-  }
-  el.replaceChildren(s, t);
+  var s = document.createElement('span'); s.setAttribute('data-source', 'period'); s.setAttribute('data-field', pp ? 'change_abs' : 'change_pct'); s.setAttribute('data-where', 'metric=' + k);
+  if (val === null) { s.textContent = 'раньше было 0'; s.className = 'yg-delta'; el.replaceChildren(s); return; }
+  var good = YGU.NEUTRAL[k] ? 0 : val;
+  s.className = 'yg-delta' + (good > 0 ? ' yg-up' : good < 0 ? ' yg-down' : '');
+  s.textContent = (val > 0 ? '+' : val < 0 ? '−' : '') + Math.abs(val) + (pp ? ' п.п.' : '%');
+  el.replaceChildren(s, document.createTextNode(pp ? ' к прошлому периоду' : ' к прошлому периоду'));
 });
 
-dash.draw('trend-title', function (el) { el.textContent = 'Динамика: ' + YGU.LABEL[YG.metric]; });
-
-function ygBars(el, opts) {
-  var W = Math.max(280, el.clientWidth), H = 240, mt = 16, mb = 26, data = opts.data;
-  el.replaceChildren();
-  var svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', opts.aria);
-  var max = d3.max(data, opts.total) || 1;
-  var y = d3.scaleLinear().domain([0, max]).nice().range([H - mb, mt]);
-  var ax = svg.append('g').call(d3.axisLeft(y).ticks(4).tickSize(0).tickFormat(YGU.short)); ax.select('.domain').remove();
-  var lw = 0; ax.selectAll('text').each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
-  var ml = Math.ceil(lw) + 10; ax.attr('transform', 'translate(' + ml + ',0)');
-  svg.insert('g', ':first-child').selectAll('line').data(y.ticks(4)).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
-  var x = d3.scaleBand().domain(data.map(function (r) { return r.bucket; })).range([ml, W - 4]).padding(data.length > 40 ? 0.15 : 0.25);
-  var every = Math.max(1, Math.ceil(data.length / Math.max(1, Math.floor((W - ml) / 44))));
-  var lab = function (b) { return b.length === 7 ? MS[+b.slice(5) - 1] : String(+b.slice(8)); };
-  var xa = svg.append('g').attr('transform', 'translate(0,' + (H - mb) + ')').call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickValues(data.map(function (r) { return r.bucket; }).filter(function (b, i) { return i % every === 0; })).tickFormat(lab));
-  xa.select('.domain').style('stroke', 'var(--cds-chart-axis)');
-  var tip = d3.select(el).append('div').attr('class', 'yg-tip').style('display', 'none');
-  opts.drawBars(svg, x, y, H - mb);
-  svg.append('g').selectAll('rect').data(data).join('rect')
-    .attr('x', function (r) { return x(r.bucket) - x.step() * x.padding() / 2; }).attr('width', x.step())
-    .attr('y', mt).attr('height', H - mb - mt).style('fill', 'transparent').style('cursor', function (r) { return r.gran === 'month' ? 'pointer' : 'default'; })
-    .on('mousemove', function (ev, r) {
-      var p = d3.pointer(ev, el);
-      tip.style('display', null).selectAll('*').remove();
-      tip.append('div').text(r.gran === 'month' ? (r.b_from === r.b_to ? YGU.dShort(r.b_from, true) : YGU.rangeText(r.b_from, r.b_to)) : YGU.dShort(r.bucket, true));
-      opts.tipLines(r).forEach(function (l) { var dv = tip.append('div'); dv.append('span').attr('class', 'm').text(l[0] + ': '); dv.append('span').text(l[1]); });
-      var tw = tip.node().offsetWidth, left = Math.min(Math.max(0, p[0] + 12), W - tw);
-      tip.style('left', left + 'px').style('top', Math.max(0, p[1] - 56) + 'px');
-    })
-    .on('mouseleave', function () { tip.style('display', 'none'); })
-    .on('click', function (ev, r) { if (r.gran === 'month') ygSet(r.b_from, r.b_to); });
-}
-
-dash.draw('trend', function (el) {
-  var k = YG.metric, d = dash.data('series');
-  if (d.status === 'error') { el.textContent = 'Не удалось загрузить данные графика.'; return; }
-  if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
-  var money = YGU.MONEY[k];
-  ygBars(el, {
-    data: d.data, aria: 'Столбчатый график: ' + YGU.LABEL[k] + ' внутри выбранного периода',
-    total: function (r) { return r[k]; },
-    tipLines: function (r) { return [[YGU.LABEL[k].replace(/, (UZS|%)$/, ''), YGU.fmt(r[k]) + (money ? ' UZS' : k === 'plan_conv' ? '%' : '')]]; },
-    drawBars: function (svg, x, y, base) {
-      svg.append('g').selectAll('rect').data(d.data).join('rect')
-        .attr('x', function (r) { return x(r.bucket); }).attr('width', x.bandwidth())
-        .attr('y', function (r) { return y(r[k]); }).attr('height', function (r) { return base - y(r[k]); })
-        .attr('rx', Math.min(2, x.bandwidth() / 4)).style('fill', dash.colors[0]);
-    }
-  });
+dash.draw('ring', function (el) {
+  var row = periodRow('plan_conv'); if (!row) { el.replaceChildren(); return; }
+  var pct = row.value, svg = svgEl('svg', { viewBox: '0 0 170 170' }), defs = svgEl('defs', {}), lg = svgEl('linearGradient', { id: 'yg-ring-g', x1: '0', y1: '0', x2: '1', y2: '1' });
+  [['0', '#9BE7FF'], ['0.5', '#00BFFE'], ['1', '#0A5FA8']].forEach(function (s) { lg.append(svgEl('stop', { offset: s[0], 'stop-color': s[1] })); }); defs.append(lg);
+  var R = 68, C = 2 * Math.PI * R, len = C * Math.min(100, pct) / 100;
+  var bg = svgEl('circle', { cx: 85, cy: 85, r: R, fill: 'none', 'stroke-width': 16 }); bg.style.stroke = 'var(--pill)';
+  var arc = svgEl('circle', { cx: 85, cy: 85, r: R, fill: 'none', stroke: 'url(#yg-ring-g)', 'stroke-width': 16, 'stroke-linecap': 'round', transform: 'rotate(-90 85 85)' });
+  arc.setAttribute('stroke-dasharray', len + ' ' + C); arc.style.filter = 'drop-shadow(0 6px 12px rgba(0,163,224,.35))';
+  if (MOTION && !ANIM.ring) { arc.animate([{ strokeDasharray: '0 ' + C }, { strokeDasharray: len + ' ' + C }], { duration: 1400, easing: 'cubic-bezier(.2,.8,.2,1)', delay: 250, fill: 'backwards' }); ANIM.ring = 1; }
+  var t = svgEl('text', { x: 85, y: 98, 'text-anchor': 'middle', class: 'pct' }); t.style.fill = 'var(--color-fg)';
+  var tn = svgEl('tspan', { 'data-source': 'period', 'data-field': 'value', 'data-where': 'metric=plan_conv' }); tn.textContent = String(pct);
+  var tp = svgEl('tspan', {}); tp.textContent = '%'; tp.style.fontSize = '20px'; t.append(tn, tp);
+  svg.append(defs, bg, arc, t); el.replaceChildren(svg);
 });
 
-dash.draw('mix', function (el) {
-  var d = dash.data('series');
-  if (d.status === 'error') { el.textContent = 'Не удалось загрузить данные графика.'; return; }
-  if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
-  var keys = ['plan_revenue', 'topups_sum', 'launches_card_sum'], names = ['Тарифы', 'Пополнения', 'Запуски картой'];
-  var tot = function (r) { return r.plan_revenue + r.topups_sum + r.launches_card_sum; };
-  var stack = d3.stack().keys(keys)(d.data);
-  ygBars(el, {
-    data: d.data, aria: 'Составной столбчатый график: тарифы, пополнения баланса и запуски картой внутри выбранного периода, UZS',
-    total: tot,
-    tipLines: function (r) { return keys.map(function (k, i) { return [names[i], YGU.fmt(r[k]) + ' UZS']; }).concat([['Всего', YGU.fmt(tot(r)) + ' UZS']]); },
-    drawBars: function (svg, x, y) {
-      svg.append('g').selectAll('g').data(stack).join('g').style('fill', function (s, i) { return dash.colors[i]; })
-        .selectAll('rect').data(function (s) { return s; }).join('rect')
-        .attr('x', function (p) { return x(p.data.bucket); }).attr('width', x.bandwidth())
-        .attr('y', function (p) { return y(p[1]); }).attr('height', function (p) { return y(p[0]) - y(p[1]); });
-    }
-  });
-});
-
-function ygTable(el, id, key, cols, emptyName) {
-  var d = dash.data(id), empty = document.querySelector('[data-empty="' + emptyName + '"]');
-  el.replaceChildren();
-  if (d.status === 'error') { var tr0 = el.insertRow(); var td0 = tr0.insertCell(); td0.colSpan = cols.length; td0.textContent = 'Не удалось загрузить таблицу.'; return; }
-  if (d.status !== 'ok' || !d.data) return;
-  if (empty) empty.hidden = d.data.length > 0;
-  d.data.forEach(function (r) {
-    var tr = el.insertRow(); tr.setAttribute('data-key', YGU.enc(r[key]));
-    cols.forEach(function (c) {
-      var td = tr.insertCell(); if (c.num) td.className = 'n';
-      var v = r[c.key]; td.textContent = v === null || v === undefined ? '—' : (c.fmt ? c.fmt(v) : v);
-      if (c.cls) { var cl = c.cls(v); if (cl) td.className += ' ' + cl; }
-    });
-  });
-}
-var money = function (v) { return YGU.fmt(+v); };
-var PROV = { ipakyuli: "Ipak Yo'li", payme: 'Payme', click: 'Click', tokens: 'Сохранённая карта' };
-dash.draw('t-plans', function (el) { ygTable(el, 'plans_p', 'plan', [{ key: 'plan' }, { key: 'purchases', num: 1 }, { key: 'revenue', num: 1, fmt: money }], 'plans'); });
-dash.draw('t-prov', function (el) {
-  ygTable(el, 'prov_p', 'provider', [
-    { key: 'provider', fmt: function (v) { return PROV[v] || v; } }, { key: 'attempts', num: 1 }, { key: 'success', num: 1 },
-    { key: 'conv', num: 1, cls: function (v) { return +v < 20 ? 'yg-bad' : ''; } }, { key: 'success_sum', num: 1, fmt: money }
-  ], 'prov');
-});
-dash.draw('t-part', function (el) { ygTable(el, 'part_p', 'partner', [{ key: 'partner' }, { key: 'sub_visits', num: 1 }, { key: 'launches_n', num: 1 }, { key: 'launches_sum', num: 1, fmt: money }], 'part'); });
-
-// composition bar under the headline figure
-dash.draw('split', function (el) {
-  var d = dash.data('period');
-  if (d.status !== 'ok' || !d.data || !d.data.length) { el.replaceChildren(); return; }
-  var get = function (k) { var r = d.data.filter(function (x) { return x.metric === k; })[0]; return r ? r.value : 0; };
-  var parts = [['plan_revenue', 'Тарифы', 0], ['topups_sum', 'Пополнения баланса самомоек', 1], ['launches_card_sum', 'Запуски самомоек картой', 2]];
-  var total = parts.reduce(function (s, p) { return s + get(p[0]); }, 0);
-  var bar = document.createElement('div'); bar.className = 'sp-bar'; bar.setAttribute('role', 'img');
-  bar.setAttribute('aria-label', 'Состав денег: ' + parts.map(function (p) { return p[1] + ' ' + YGU.fmt(get(p[0])) + ' UZS'; }).join(', '));
-  var legend = document.createElement('dl'); legend.className = 'sp-legend';
+function donut(el, parts, centerTop, centerBottom) {
+  var total = parts.reduce(function (s, p) { return s + p.v; }, 0);
+  var box = document.createElement('div'); box.className = 'cq-donut';
+  var svg = svgEl('svg', { viewBox: '0 0 190 190' }), R = 74, C = 2 * Math.PI * R, off = 0, gap = total ? 4 : 0;
+  var bg = svgEl('circle', { cx: 95, cy: 95, r: R, fill: 'none', 'stroke-width': 22 }); bg.style.stroke = 'var(--pill)'; svg.append(bg);
   parts.forEach(function (p) {
-    var v = get(p[0]), seg = document.createElement('span');
-    seg.style.flexGrow = total ? v : 1; seg.style.background = dash.colors[p[2]]; if (!v) seg.hidden = true; bar.append(seg);
-    var item = document.createElement('div'), dt = document.createElement('dt'), sw = document.createElement('i'), dd = document.createElement('dd');
-    sw.style.background = dash.colors[p[2]]; dt.append(sw, document.createTextNode(p[1]));
-    var n = document.createElement('span'); n.setAttribute('data-source', 'period'); n.setAttribute('data-field', 'value'); n.setAttribute('data-where', 'metric=' + p[0]); n.textContent = YGU.fmt(v);
-    var sh = document.createElement('small'); sh.textContent = total ? ' ' + Math.round(100 * v / total) + '%' : '';
-    dd.append(n, sh); item.append(dt, dd); legend.append(item);
+    if (!total || !p.v) return;
+    var L = Math.max(0, C * p.v / total - gap);
+    var a = svgEl('circle', { cx: 95, cy: 95, r: R, fill: 'none', 'stroke-width': 22, 'stroke-linecap': 'round', transform: 'rotate(-90 95 95)' });
+    a.style.stroke = p.c; a.setAttribute('stroke-dasharray', L + ' ' + C); a.setAttribute('stroke-dashoffset', -off); off += C * p.v / total; svg.append(a);
   });
-  el.replaceChildren(bar, legend);
+  var t1 = svgEl('text', { x: 95, y: 92, 'text-anchor': 'middle', class: 'mid' }); t1.style.fill = 'var(--color-fg)'; t1.textContent = centerTop;
+  var t2 = svgEl('text', { x: 95, y: 114, 'text-anchor': 'middle' }); t2.style.fill = 'var(--muted)'; t2.style.fontSize = '12px'; t2.textContent = centerBottom;
+  svg.append(t1, t2); box.append(svg);
+  var leg = document.createElement('div'); leg.className = 'cq-legend';
+  parts.forEach(function (p) {
+    var r = document.createElement('div'); r.className = 'cq-leg';
+    var i = document.createElement('i'); i.style.background = p.c;
+    var n = document.createElement('span'); n.textContent = p.label;
+    var v = document.createElement('span'), b = document.createElement('b');
+    b.setAttribute('data-source', 'period'); b.setAttribute('data-field', 'value'); b.setAttribute('data-where', 'metric=' + p.k); b.textContent = YGU.fmt(p.v);
+    v.append(b, document.createTextNode(' · ' + pctOf(p.v, total) + '%'));
+    r.append(i, n, v); leg.append(r);
+  });
+  el.replaceChildren(box, leg);
+}
+dash.draw('donut', function (el) {
+  if (!periodRow('cash_total')) { el.replaceChildren(); return; }
+  var g = function (k) { return periodRow(k).value; };
+  donut(el, [{ k: 'plan_revenue', label: 'Тарифы', v: g('plan_revenue'), c: '#00BFFE' }, { k: 'topups_sum', label: 'Пополнения баланса', v: g('topups_sum'), c: 'var(--yg-c2)' }, { k: 'launches_card_sum', label: 'Запуски картой', v: g('launches_card_sum'), c: 'var(--yg-c3)' }],
+    YGU.short(g('cash_total')), 'UZS всего');
+});
+dash.draw('donut-pay', function (el) {
+  if (!periodRow('launches_sum')) { el.replaceChildren(); return; }
+  var g = function (k) { return periodRow(k).value; };
+  donut(el, [{ k: 'launches_card_sum', label: 'Картой', v: g('launches_card_sum'), c: '#00BFFE' }, { k: 'launches_balance_sum', label: 'С баланса', v: g('launches_balance_sum'), c: 'var(--yg-c2)' }],
+    YGU.short(g('launches_sum')), 'UZS оборот');
 });
 
-dash.draw('spark', function (el) {
-  var k = el.dataset.metric, d = dash.data('series');
-  if (d.status !== 'ok' || !d.data || d.data.length < 2) { el.replaceChildren(); return; }
-  var vals = d.data.map(function (r) { return +r[k] || 0; }), W = Math.max(60, el.clientWidth), H = Math.max(34, Math.min(80, el.clientHeight));
-  var x = d3.scaleLinear().domain([0, vals.length - 1]).range([1, W - 1]);
-  var mx = d3.max(vals) || 1, y = d3.scaleLinear().domain([0, mx]).range([H - 2, 3]);
-  var on = el.closest('.yg-card') && el.closest('.yg-card').classList.contains('is-active');
-  var svg = d3.create('svg').attr('width', W).attr('height', H);
-  svg.append('path').datum(vals).attr('d', d3.area().x(function (v, i) { return x(i); }).y0(H - 1).y1(function (v) { return y(v); })).style('fill', 'rgba(0,191,254,' + (on ? .18 : .1) + ')');
-  svg.append('path').datum(vals).attr('d', d3.line().x(function (v, i) { return x(i); }).y(function (v) { return y(v); })).style('fill', 'none').style('stroke', on ? '#00A6E6' : '#7FD9FA').style('stroke-width', 1.6).style('stroke-linejoin', 'round');
-  el.replaceChildren(svg.node());
+function bars(el, rows, opts) {
+  var key = el.getAttribute('data-draw');
+  if (MOTION && !ANIM[key] && rows.length) { el.classList.add('cq-anim'); ANIM[key] = 1; setTimeout(function () { el.classList.remove('cq-anim'); }, 2500); }
+  if (!rows.length) { var p = document.createElement('p'); p.className = 'cq-empty'; p.textContent = opts.empty; el.replaceChildren(p); return; }
+  var max = d3.max(rows, opts.val) || 1;
+  el.replaceChildren.apply(el, rows.map(function (r, i) {
+    var row = document.createElement('div'); row.className = 'cq-row';
+    var lab = document.createElement('span'); lab.className = 'cq-row-label'; lab.textContent = opts.label(r);
+    var val = document.createElement('span'); val.className = 'cq-row-val'; opts.valText(val, r);
+    var tr = document.createElement('div'); tr.className = 'cq-track';
+    var f = document.createElement('div'); f.className = 'cq-fill' + (i === 0 ? ' lead' : ''); f.style.width = Math.max(2, 100 * opts.val(r) / max) + '%'; f.style.setProperty('--i', i);
+    tr.append(f); row.append(lab, val, tr); return row;
+  }));
+}
+function mark(tag, src, field, key, keyVal, text) { var b = document.createElement(tag); b.setAttribute('data-source', src); b.setAttribute('data-field', field); b.setAttribute('data-where', key + '=' + YGU.enc(keyVal)); b.textContent = text; return b; }
+dash.draw('bars-plans', function (el) {
+  var d = dash.data('plans_p'); if (d.status !== 'ok') { el.replaceChildren(); return; }
+  bars(el, d.data, { empty: 'За этот период тарифы не покупали.', val: function (r) { return r.revenue; }, label: function (r) { return r.plan; },
+    valText: function (v, r) { v.append(mark('b', 'plans_p', 'revenue', 'plan', r.plan, YGU.fmt(r.revenue)), document.createTextNode(' · ' + r.purchases + ' шт.')); } });
+});
+dash.draw('ins-plans', function (el) {
+  var d = dash.data('plans_p'); if (d.status !== 'ok' || !d.data.length) { el.textContent = ''; return; }
+  var tot = d3.sum(d.data, function (r) { return r.revenue; }), top = d.data[0];
+  el.replaceChildren(document.createTextNode('Лидер — '), Object.assign(document.createElement('b'), { textContent: top.plan }), document.createTextNode(', ' + pctOf(top.revenue, tot) + '% выручки'));
+});
+var PROV = { ipakyuli: "Ipak Yo'li", payme: 'Payme', click: 'Click', tokens: 'Сохранённая карта' };
+dash.draw('bars-prov', function (el) {
+  var d = dash.data('prov_p'); if (d.status !== 'ok') { el.replaceChildren(); return; }
+  var rows = d.data.slice().sort(function (a, b) { return b.conv - a.conv; });
+  bars(el, rows, { empty: 'Попыток оплаты не было.', val: function (r) { return r.conv; }, label: function (r) { return PROV[r.provider] || r.provider; },
+    valText: function (v, r) { var b = mark('b', 'prov_p', 'conv', 'provider', r.provider, r.conv + '%'); if (r.conv < 20) b.className = 'bad'; v.append(b, document.createTextNode(' · ' + r.success + ' из ' + r.attempts)); } });
+});
+dash.draw('bars-part', function (el) {
+  var d = dash.data('part_p'); if (d.status !== 'ok') { el.replaceChildren(); return; }
+  var rows = d.data.filter(function (r) { return r.launches_sum > 0; }).slice(0, 8);
+  bars(el, rows, { empty: 'За этот период запусков самомоек не было.', val: function (r) { return r.launches_sum; }, label: function (r) { return r.partner; },
+    valText: function (v, r) { v.append(mark('b', 'part_p', 'launches_sum', 'partner', r.partner, YGU.fmt(r.launches_sum)), document.createTextNode(' · ' + r.launches_n + ' запусков')); } });
+});
+dash.draw('ins-part', function (el) {
+  var d = dash.data('part_p'); if (d.status !== 'ok') { el.textContent = ''; return; }
+  var rows = d.data.filter(function (r) { return r.launches_sum > 0; });
+  if (!rows.length) { el.textContent = ''; return; }
+  var tot = d3.sum(rows, function (r) { return r.launches_sum; });
+  el.replaceChildren(Object.assign(document.createElement('b'), { textContent: rows[0].partner }), document.createTextNode(' даёт ' + pctOf(rows[0].launches_sum, tot) + '% оборота, всего моек: ' + rows.length));
 });
 
+dash.draw('trend-title', function (el) { el.textContent = YGU.LABEL[YG.metric].replace(/, (UZS|%)$/, ''); });
+dash.draw('trend-tag', function (el) { var d = dash.data('series'); el.textContent = d.status === 'ok' && d.data[0] && d.data[0].gran === 'month' ? 'по месяцам' : 'по дням'; });
+dash.draw('trend-ins', function (el) {
+  var d = dash.data('series'), k = YG.metric; if (d.status !== 'ok' || !d.data.length) { el.textContent = ''; return; }
+  var best = d.data.reduce(function (a, b) { return (+b[k] > +a[k]) ? b : a; });
+  var when = best.gran === 'month' ? MN[+best.bucket.slice(5) - 1] : YGU.dShort(best.bucket, false);
+  el.replaceChildren(document.createTextNode('Пик — '), Object.assign(document.createElement('b'), { textContent: when }), document.createTextNode(': ' + YGU.fmt(best[k]) + (YGU.MONEY[k] ? ' UZS' : k === 'plan_conv' ? '%' : '')));
+});
+dash.draw('trend', function (el) {
+  var d = dash.data('series'), k = YG.metric;
+  if (d.status !== 'ok' || !d.data.length) { el.replaceChildren(); return; }
+  var rows = d.data, max = d3.max(rows, function (r) { return +r[k]; }) || 1, best = rows.reduce(function (a, b) { return (+b[k] > +a[k]) ? b : a; });
+  var dense = rows.length > 14, every = Math.ceil(rows.length / Math.max(1, Math.floor((el.clientWidth || 600) / 34)));
+  var wrap = document.createElement('div'); wrap.className = 'cq-cols' + (MOTION && !ANIM.trend ? ' cq-anim' : '') + (dense ? ' dense' : ''); ANIM.trend = 1;
+  var tip = document.createElement('div'); tip.className = 'cq-tip'; tip.hidden = true;
+  rows.forEach(function (r, i) {
+    var col = document.createElement('div'); col.className = 'cq-col' + (r.gran === 'month' ? ' click' : '');
+    var v = document.createElement('span'); v.className = 'cq-col-val'; var vb = document.createElement('b'); vb.textContent = YGU.short(+r[k]); v.append(vb);
+    var pill = document.createElement('div'); pill.className = 'cq-pill';
+    var fill = document.createElement('div'); fill.className = 'cq-pill-fill' + (r === best && +r[k] > 0 ? ' lead' : ''); fill.style.height = Math.max(3, 100 * (+r[k]) / max) + '%'; fill.style.setProperty('--i', i);
+    pill.append(fill);
+    var lab = document.createElement('span'); lab.className = 'cq-col-lab';
+    lab.textContent = i % every === 0 ? (r.gran === 'month' ? MS[+r.bucket.slice(5) - 1] : String(+r.bucket.slice(8))) : '';
+    col.append(v, pill, lab);
+    col.addEventListener('mousemove', function (ev) {
+      tip.hidden = false; tip.replaceChildren(document.createTextNode((r.gran === 'month' ? MN[+r.bucket.slice(5) - 1] + ' ' + r.bucket.slice(0, 4) : YGU.dShort(r.bucket, true)) + ' '), Object.assign(document.createElement('b'), { textContent: YGU.fmt(+r[k]) + (YGU.MONEY[k] ? ' UZS' : k === 'plan_conv' ? '%' : '') }));
+      var b = el.getBoundingClientRect(), x = ev.clientX - b.left + 12, tw = tip.offsetWidth; tip.style.left = Math.min(x, b.width - tw) + 'px'; tip.style.top = Math.max(0, ev.clientY - b.top - 44) + 'px';
+    });
+    col.addEventListener('mouseleave', function () { tip.hidden = true; });
+    if (r.gran === 'month') col.addEventListener('click', function () { ygSet(r.b_from, r.b_to); });
+    wrap.append(col);
+  });
+  el.style.position = 'relative';
+  el.replaceChildren(wrap, tip);
+});
+
+dash.draw('t-part', function (el) {
+  var d = dash.data('part_p'), empty = document.querySelector('[data-empty="part"]'); el.replaceChildren();
+  if (d.status !== 'ok') return; if (empty) empty.hidden = d.data.length > 0;
+  d.data.forEach(function (r) {
+    var tr = el.insertRow(); tr.setAttribute('data-key', YGU.enc(r.partner));
+    [[r.partner, ''], [r.sub_visits, 'num'], [r.launches_n, 'num'], [YGU.fmt(r.launches_sum), 'num']].forEach(function (c) { var td = tr.insertCell(); td.textContent = c[0]; td.className = c[1]; });
+  });
+});
+document.querySelectorAll('.yg-card').forEach(function (c) { c.addEventListener('click', function () { ['trend', 'trend-ins', 'trend-tag'].forEach(function (n) { dash.draw(n); }); }); });
 dash._boot();
 </script>
 </body>
