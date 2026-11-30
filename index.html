@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#03142A">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <title>Yuvgo — статистика</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Lora:wght@400;500&display=swap" rel="stylesheet">
@@ -22,16 +23,7 @@
   --glow-a:color-mix(in srgb, #00BFFE 34%, transparent); --glow-b:color-mix(in srgb, #2F6BFF 18%, transparent); --glow-c:color-mix(in srgb, #00D1C1 18%, transparent);
   --r:26px; color-scheme:light;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --color-fg:#EAF6FD; --color-fg-muted:#9DB4C8; --color-bg:#03142A; --color-panel:#0A2140;
-  --yg-c2:#3E8EF0; --yg-c3:#BFEFFF; --up:#4ADE9B; --down:#FF7A6E;
-  --glass:color-mix(in srgb, #ffffff 6%, transparent); --glass-2:color-mix(in srgb, #ffffff 10%, transparent);
-  --pill:color-mix(in srgb, #ffffff 9%, transparent); --pill-edge:color-mix(in srgb, #ffffff 10%, transparent);
-  --rim:color-mix(in srgb, #ffffff 15%, transparent); --line:color-mix(in srgb, #ffffff 9%, transparent); --muted:color-mix(in srgb, #EAF6FD 60%, transparent);
-  --shadow:0 20px 50px -28px rgba(0,0,0,.7), 0 2px 8px -4px rgba(0,0,0,.4);
-  --glow-a:color-mix(in srgb, #00BFFE 26%, transparent); --glow-b:color-mix(in srgb, #2F6BFF 22%, transparent); --glow-c:color-mix(in srgb, #00D1C1 12%, transparent);
-  color-scheme:dark;
-} }
+
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
 html { overflow-x:hidden; }
@@ -183,8 +175,8 @@ details.cq-card b { color:var(--color-fg); }
 @media (max-width: 760px) { .cq-period { position:static; } .cq-head { padding:22px; } .cq-head h1 { font-size:32px; } }
 
 /* ===== flat product skin (overrides) ===== */
-:root { --serif:var(--sans); --r:16px; --edge:#E1E8EF; --soft:#EAF7FD; --fillsoft:#CDEEFB; --color-bg:#F2F5F8; }
-@media (prefers-color-scheme: dark) { :root { --edge:#16365A; --soft:#0E2A4A; --fillsoft:#16466F; --color-bg:#021023; } }
+:root { --serif:var(--sans); --r:16px; --edge:#E1E8EF; --soft:#EAF7FD; --fillsoft:#CDEEFB; --color-bg:#FFFFFF; }
+
 .cq-ambient { display:none; }
 .cq-card { background:var(--color-panel); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; border:1px solid var(--edge); }
 .cq-card h3 { font-size:15px; font-weight:700; letter-spacing:0; }
@@ -201,7 +193,7 @@ details.cq-card b { color:var(--color-fg); }
 .yg-chip { background:var(--color-panel); box-shadow:inset 0 0 0 1px var(--edge); border-radius:10px; padding:7px 12px; }
 .yg-chip:hover { box-shadow:inset 0 0 0 1px #9FC9E0; }
 .yg-chip.is-on { background:var(--navy); color:#fff; box-shadow:none; font-weight:600; }
-@media (prefers-color-scheme: dark) { .yg-chip.is-on { background:var(--brand); color:#03142A; } .cq-head { background:#0A2140; border-color:var(--edge); } }
+
 .yg-date input { border-radius:10px; background:var(--color-panel); box-shadow:inset 0 0 0 1px var(--edge); }
 .cq-kpi-ico { display:none; }
 .cq-kpi-label { font-size:13px; }
