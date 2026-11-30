@@ -4,222 +4,202 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Yuvgo — статистика</title>
+<meta name="theme-color" content="#03142A">
+<title>Статистика Yuvgo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
 :root {
-  --yg-c1:#00BFFE; --yg-c2:#1D4ED8; --yg-c3:#03142A; --yg-strong1:#0091EA; --yg-strong2:#03142A; --yg-on-acc:#03142A;
-  --color-fg:#03142A; --color-fg-muted:#4a5a70; --color-bg:#eef7fc; --color-panel:#ffffff; --color-border-line:#d6e6f0;
-  --color-ok:#15803d; --color-warn:#b45309; --color-bad:#dc2626;
-  --font-anthropic-sans:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --font-anthropic-serif:'Fraunces', Georgia, 'Times New Roman', serif;
-  --cds-font-size-caption:12.5px; --cds-font-size-body:14px; --cds-font-size-heading:17px; --cds-font-size-title:28px; --cds-font-weight-medium:600;
-  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:16px; --cds-gap-xl:28px;
-  --cds-pad-xs:4px; --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px; --cds-pad-xl:28px; --cds-radius:14px;
-  --cds-chart-grid:rgba(3,20,42,.07); --cds-chart-axis:rgba(3,20,42,.18); --cds-text-secondary:#4a5a70;
-  --cds-surface-popover:rgba(255,255,255,.88); --cds-border:#e2e5ee; --cds-shadow-popover:0 12px 30px -8px rgba(15,23,42,.25);
-  --cds-dur-slow:240ms; --cds-ease-out:cubic-bezier(.2,.8,.2,1); color-scheme:light dark;
+  --navy:#03142A; --cyan:#00BFFE; --blue:#0077B6; --ink:#03142A; --muted:#5D6B7C; --line:#E2E8EE; --paper:#FFFFFF; --field:#F5F7F9;
+  --up:#12805C; --down:#C8372D;
+  --yg-c1:#00BFFE; --yg-c2:#0077B6; --yg-c3:#03142A;
+  /* tokens the shared drawing code reads */
+  --color-fg:var(--ink); --color-fg-muted:var(--muted); --color-bad:var(--down); --color-ok:var(--up);
+  --cds-chart-grid:#EDF1F4; --cds-chart-axis:#C9D3DC; --cds-text-secondary:var(--muted);
+  --font:'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --yg-c1:#00BFFE; --yg-c2:#3B82F6; --yg-c3:#BFEFFF; --yg-strong1:#00BFFE; --yg-strong2:#9BE7FF;
-  --color-fg:#eef7fc; --color-fg-muted:#9fb3c8; --color-bg:#03142A; --color-panel:#0a2440; --color-border-line:#173a5c;
-  --color-ok:#4ade80; --color-warn:#fbbf24; --color-bad:#f87171;
-  --cds-chart-grid:rgba(255,255,255,.07); --cds-chart-axis:rgba(255,255,255,.2); --cds-text-secondary:#9fb3c8;
-  --cds-surface-popover:rgba(10,36,64,.92); --cds-border:#173a5c;
-} }
-html, body { margin:0; background:var(--color-bg); }
-body { padding:16px; font-family:var(--font-anthropic-sans); -webkit-font-smoothing:antialiased; }
-#dash-root { max-width:1200px; margin:0 auto; }
-.dash-skeleton:empty { display:block; min-height:1.2em; width:60%; border-radius:8px; background:linear-gradient(90deg, rgba(127,127,127,.12), rgba(127,127,127,.22), rgba(127,127,127,.12)); }
-.yg-h1 { display:flex; align-items:center; gap:12px; }
-.yg-logo { width:40px; height:40px; border-radius:12px; flex:none; box-shadow:0 6px 18px -6px rgba(0,191,254,.7); }
-.yg-upd { margin:6px 0 0; font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+button, input { font:inherit; color:inherit; }
+.num { font-variant-numeric:tabular-nums; }
 
-.yg { display:flex; flex-direction:column; gap:var(--cds-gap-xl); font-family:var(--font-anthropic-sans); color:var(--color-fg); }
-.yg-head h1 { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); margin:0 0 var(--cds-gap-sm); }
-.yg-take { margin:0; color:var(--color-fg-muted); font-size:var(--cds-font-size-body); line-height:1.5; }
-.yg-take b { color:var(--color-fg); font-weight:var(--cds-font-weight-medium); font-variant-numeric:tabular-nums; }
-.yg-months { display:flex; flex-wrap:wrap; gap:var(--cds-gap-xs); }
-.yg-sec h2 { font-size:var(--cds-font-size-heading); font-weight:var(--cds-font-weight-medium); margin:0 0 var(--cds-gap-sm); }
-.yg-hint { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:0 0 var(--cds-gap-md); }
-.yg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:var(--cds-gap-md); }
-.yg-card { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:var(--cds-gap-xs); min-width:0; }
-.yg-card.is-active { outline:2px solid var(--color-fg); outline-offset:-2px; }
-.yg-lbl { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
-.yg-val { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); font-variant-numeric:tabular-nums; white-space:nowrap; min-height:1.2em; }
-.yg-unit { font-family:var(--font-anthropic-sans); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin-left:4px; }
-.yg-delta { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); font-variant-numeric:tabular-nums; min-height:1.2em; }
-.yg-up { color:var(--color-ok); } .yg-down { color:var(--color-bad); }
-.yg-panel { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); }
+/* masthead */
+.top { background:var(--navy); color:#fff; }
+.top-in { max-width:1160px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.top img { width:32px; height:32px; border-radius:8px; display:block; }
+.top h1 { margin:0; font-size:17px; font-weight:600; letter-spacing:0; }
+.top p { margin:0 0 0 auto; font-size:13px; color:#9FB4C8; }
+
+/* period bar */
+.bar { position:sticky; top:0; z-index:10; background:var(--paper); border-bottom:1px solid var(--line); }
+.bar-in { max-width:1160px; margin:0 auto; padding:12px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow-x:auto; max-width:100%; background:var(--paper); scrollbar-width:none; }
+.seg button { border:0; background:none; padding:7px 12px; font-size:13.5px; cursor:pointer; white-space:nowrap; border-left:1px solid var(--line); }
+.seg button:first-child { border-left:0; }
+.seg button:hover { background:var(--field); }
+.seg button.is-on { background:var(--navy); color:#fff; }
+.months { overflow-x:auto; max-width:100%; scrollbar-width:thin; }
+.yg-dates { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted); }
+.yg-date { display:flex; align-items:center; gap:6px; }
+.yg-date input { border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:var(--paper); color:var(--ink); font-size:13.5px; }
+.cmp { font-size:13px; color:var(--muted); }
+button:focus-visible, input:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+
+main { max-width:1160px; margin:0 auto; padding:28px 24px 48px; }
+
+/* headline figure */
+.lead { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:24px 48px; align-items:end; padding-bottom:28px; border-bottom:1px solid var(--line); }
+.lead-k { margin:0 0 6px; font-size:14px; color:var(--muted); }
+.lead-v { margin:0; font-size:clamp(40px, 6vw, 64px); font-weight:600; line-height:1; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lead-v .yg-unit { font-size:.34em; font-weight:500; color:var(--muted); letter-spacing:0; margin-left:8px; }
+.lead-d { margin:10px 0 0; font-size:14px; color:var(--muted); }
+.lead-d .yg-delta { font-weight:600; }
+.sp-bar { display:flex; height:14px; border-radius:3px; overflow:hidden; gap:2px; background:var(--field); }
+.sp-bar span { min-width:3px; }
+.sp-legend { margin:14px 0 0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+.sp-legend div { min-width:0; }
+.sp-legend dt { font-size:13px; color:var(--muted); display:flex; gap:6px; align-items:baseline; }
+.sp-legend dt i { width:8px; height:8px; border-radius:2px; flex:none; transform:translateY(-1px); }
+.sp-legend dd { margin:2px 0 0; font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+.sp-legend small { font-size:13px; font-weight:500; color:var(--muted); }
+
+/* metric ledger */
+.ledger { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0 40px; padding:24px 0 8px; }
+.group h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+.yg-card { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto 64px; align-items:baseline; gap:12px; padding:10px 8px; margin:0 -8px; width:calc(100% + 16px); border:0; border-top:1px solid var(--line); background:none; text-align:left; cursor:pointer; border-radius:0; }
+.yg-card:hover { background:var(--field); }
+.yg-card.is-active { background:#E6F8FF; box-shadow:inset 3px 0 0 var(--cyan); }
+.yg-lbl { font-size:14px; color:var(--ink); }
+.yg-val { font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right; }
+.yg-val .yg-unit { font-size:12px; font-weight:500; color:var(--muted); margin-left:4px; }
+.yg-delta { font-size:13px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.yg-up { color:var(--up); } .yg-down { color:var(--down); }
+.ledger-note { margin:0; font-size:13px; color:var(--muted); }
+
+/* charts */
+.sec { padding-top:28px; margin-top:20px; border-top:1px solid var(--line); }
+.sec h2 { margin:0 0 4px; font-size:17px; font-weight:600; }
+.hint { margin:0 0 14px; font-size:13px; color:var(--muted); }
 .yg-chart { position:relative; min-height:240px; }
-.yg-chart text { fill:var(--cds-text-secondary); font-size:var(--cds-font-size-caption); font-family:var(--font-anthropic-sans); }
-.yg-tip { position:absolute; pointer-events:none; background:var(--cds-surface-popover); border:1px solid var(--cds-border); box-shadow:var(--cds-shadow-popover); border-radius:var(--cds-radius); padding:6px 10px; font-size:var(--cds-font-size-caption); white-space:nowrap; z-index:2; }
-.yg-tip .m { color:var(--cds-text-secondary); }
-.yg-legend { display:flex; flex-wrap:wrap; gap:var(--cds-gap-md); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin-bottom:var(--cds-gap-sm); }
-.yg-sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
-.yg-row2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:var(--cds-gap-lg); }
+.yg-chart text { fill:var(--muted); font-size:12px; font-family:var(--font); }
+.yg-tip { position:absolute; pointer-events:none; background:var(--navy); color:#fff; border-radius:6px; padding:7px 10px; font-size:12.5px; white-space:nowrap; z-index:2; font-variant-numeric:tabular-nums; }
+.yg-tip .m { color:#9FB4C8; }
+.yg-legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); margin-bottom:10px; }
+.yg-sw { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+
+/* tables */
+.twocol { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 40px; }
 .yg-tw { overflow-x:auto; }
-.yg-t { width:100%; border-collapse:collapse; font-size:var(--cds-font-size-body); font-variant-numeric:tabular-nums; }
-.yg-t th { text-align:left; font-weight:var(--cds-font-weight-medium); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); border-bottom:1px solid var(--color-border-line); padding:6px 8px; white-space:nowrap; }
-.yg-t td { padding:6px 8px; border-bottom:1px solid var(--color-border-line); }
-.yg-t .n { text-align:right; white-space:nowrap; }
-.yg-empty { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:var(--cds-gap-sm) 0 0; }
-.yg-bad { color:var(--color-bad); }
-.yg details { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); line-height:1.5; }
-.yg details summary { cursor:pointer; color:var(--color-fg); }
-/* ===== Glass theme ===== */
-.yg { --yg-acc1:#00BFFE; --yg-acc2:#0091EA; --yg-acc3:#1D4ED8; --yg-glass-a:color-mix(in srgb, var(--color-panel) 64%, transparent); --yg-glass-b:color-mix(in srgb, var(--color-panel) 34%, transparent); --yg-edge:color-mix(in srgb, var(--color-fg) 11%, transparent); --yg-shine:color-mix(in srgb, #fff 55%, transparent); --yg-r:20px;
-  position:relative; isolation:isolate; padding:var(--cds-pad-xl) var(--cds-pad-lg); border-radius:28px; overflow:clip; }
-.yg-bg { position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(38% 26% at 8% 0%, color-mix(in srgb, var(--yg-acc1) 38%, transparent), transparent 70%),
-    radial-gradient(32% 24% at 96% 6%, color-mix(in srgb, var(--yg-acc3) 30%, transparent), transparent 70%),
-    radial-gradient(42% 22% at 72% 38%, color-mix(in srgb, #00BCD4 22%, transparent), transparent 70%),
-    radial-gradient(40% 24% at 4% 62%, color-mix(in srgb, var(--yg-acc2) 26%, transparent), transparent 70%),
-    radial-gradient(40% 22% at 90% 90%, color-mix(in srgb, var(--yg-acc1) 24%, transparent), transparent 70%); }
-.yg-card, .yg-panel, .yg-chip, #period, .yg-tip, .yg-date input {
-  background:linear-gradient(140deg, var(--yg-glass-a), var(--yg-glass-b));
-  -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
-  border:1px solid var(--yg-edge);
-  box-shadow:inset 0 1px 0 var(--yg-shine), inset 0 -1px 0 color-mix(in srgb, var(--color-fg) 5%, transparent), 0 14px 34px -16px rgba(15,23,42,.35); }
-.yg-head h1 { font-size:calc(var(--cds-font-size-title) * 1.35); letter-spacing:-0.01em;
-  background:linear-gradient(95deg, var(--color-fg) 20%, var(--yg-strong1) 70%, var(--yg-acc1)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.yg-take { max-width:64ch; }
-.yg-take b { padding:1px 8px; border-radius:999px; background:color-mix(in srgb, var(--yg-acc1) 16%, transparent); border:1px solid color-mix(in srgb, var(--yg-acc1) 40%, transparent); }
+.yg-t { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+.yg-t th { text-align:left; font-weight:500; font-size:13px; color:var(--muted); padding:8px 8px 8px 0; border-bottom:1px solid var(--ink); white-space:nowrap; }
+.yg-t td { padding:9px 8px 9px 0; border-bottom:1px solid var(--line); }
+.yg-t .n { text-align:right; white-space:nowrap; padding-right:0; padding-left:12px; }
+.yg-bad { color:var(--down); font-weight:600; }
+.yg-empty { font-size:13px; color:var(--muted); margin:10px 0 0; }
 
-#period { position:sticky; top:8px; z-index:5; border-radius:var(--yg-r); padding:var(--cds-pad-md); display:flex; flex-direction:column; gap:var(--cds-gap-sm); }
-.yg-prow { display:flex; flex-wrap:wrap; align-items:center; gap:var(--cds-gap-sm); }
-.yg-plbl { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); text-transform:uppercase; letter-spacing:.08em; margin-right:4px; }
-.yg-chip { font:inherit; font-size:var(--cds-font-size-caption); border-radius:999px; padding:7px 14px; font-weight:var(--cds-font-weight-medium); color:var(--color-fg); cursor:pointer; }
-.yg-chip:hover { border-color:color-mix(in srgb, var(--yg-acc2) 45%, transparent); }
-.yg-chip.is-on { background:linear-gradient(135deg, #5AD6FF, var(--yg-acc1) 55%, #00A6E6); color:#03142A; border-color:transparent;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 8px 22px -6px color-mix(in srgb, var(--yg-acc1) 75%, transparent); }
-.yg-months { display:flex; flex-wrap:wrap; gap:var(--cds-gap-xs); }
-.yg-dates { display:flex; flex-wrap:wrap; align-items:center; gap:var(--cds-gap-sm); }
-.yg-date { display:flex; align-items:center; gap:6px; font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
-.yg-date input { font:inherit; font-size:var(--cds-font-size-caption); color:var(--color-fg); border-radius:12px; padding:6px 10px; color-scheme:light dark; }
-.yg-date input:focus-visible { outline:2px solid var(--yg-acc2); outline-offset:1px; }
-.yg-pinfo { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
-.yg-pinfo b { color:var(--color-fg); font-weight:var(--cds-font-weight-medium); }
+details { margin-top:32px; padding-top:16px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); max-width:72ch; }
+details summary { cursor:pointer; color:var(--ink); font-weight:500; }
+details b { color:var(--ink); font-weight:600; }
+.dash-skeleton:empty::before { content:"—"; color:var(--line); }
 
-.yg-sec h2 { letter-spacing:-0.005em; }
-.yg-card { font:inherit; color:inherit; border-radius:var(--yg-r); position:relative; overflow:hidden; }
-.yg-card::before { content:""; position:absolute; inset:0 0 auto 0; height:45%; background:linear-gradient(180deg, color-mix(in srgb, #fff 16%, transparent), transparent); pointer-events:none; }
-.yg-card:hover { border-color:color-mix(in srgb, var(--yg-acc2) 40%, transparent); }
-.yg-card.is-active { outline:none; border-color:transparent;
-  box-shadow:inset 0 1px 0 var(--yg-shine), 0 0 0 1.5px color-mix(in srgb, var(--yg-acc2) 85%, transparent), 0 16px 38px -12px color-mix(in srgb, var(--yg-acc2) 60%, transparent); }
-.yg-card.is-active .yg-val { background:linear-gradient(95deg, var(--yg-strong1), var(--yg-strong2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.yg-card:focus-visible, .yg-chip:focus-visible { outline:2px solid var(--yg-acc2); outline-offset:2px; }
-.yg-delta { align-self:flex-start; }
-.yg-delta.yg-up, .yg-delta.yg-down { padding:2px 8px; border-radius:999px; }
-.yg-delta.yg-up { background:color-mix(in srgb, var(--color-ok) 14%, transparent); }
-.yg-delta.yg-down { background:color-mix(in srgb, var(--color-bad) 14%, transparent); }
-.yg-panel { border-radius:calc(var(--yg-r) + 4px); }
-.yg-sw { border-radius:4px; }
-.yg-t tbody tr:hover td { background:color-mix(in srgb, var(--yg-acc2) 8%, transparent); }
-.yg-t th { border-bottom-color:var(--yg-edge); } .yg-t td { border-bottom-color:color-mix(in srgb, var(--color-fg) 7%, transparent); }
-.yg-tip { border-radius:12px; }
-.yg details { padding:var(--cds-pad-md) var(--cds-pad-lg); border-radius:var(--yg-r); border:1px solid var(--yg-edge); background:var(--yg-glass-b); }
-@media (prefers-reduced-motion: no-preference) {
-  .yg-card, .yg-chip { transition:transform var(--cds-dur-slow) var(--cds-ease-out), box-shadow var(--cds-dur-slow) var(--cds-ease-out), border-color var(--cds-dur-slow) var(--cds-ease-out); }
-  .yg-card:hover { transform:translateY(-3px); }
-  .yg-chip:hover { transform:translateY(-1px); }
+@media (max-width: 900px) {
+  .lead { grid-template-columns:1fr; }
+  .ledger { grid-template-columns:1fr; gap:20px; }
+  .twocol { grid-template-columns:1fr; }
 }
-@media (max-width: 520px) { .yg { padding:var(--cds-pad-md) var(--cds-pad-sm); border-radius:20px; } #period { position:static; } }
-@media print {
-  .yg { padding:0; overflow:visible; } .yg-bg { display:none; }
-  .yg-card, .yg-panel, .yg-chip, #period, .yg-date input { backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; background:#fff; border:1px solid #ccc; }
-  #period { position:static; }
-  .yg-head h1, .yg-card.is-active .yg-val { color:#111; background:none; }
+@media (max-width: 560px) {
+  .top-in, .bar-in, main { padding-left:16px; padding-right:16px; }
+  .top p { margin-left:0; width:100%; }
+  .bar { position:static; }
+  .sp-legend { grid-template-columns:1fr; gap:8px; }
+  .sp-legend div { display:flex; justify-content:space-between; }
 }
+@media print { .bar { position:static; } .top { background:#fff; color:var(--ink); } }
 </style>
 </head>
 <body>
-<div id="dash-root">
-<div class="yg" data-read lang="ru">
-  <div class="yg-bg" aria-hidden="true"></div>
-  <header class="yg-head" id="head">
-    <h1 class="yg-h1"><img class="yg-logo" src="https://admin.yuvgo.uz/logo.png" alt="" width="40" height="40">Yuvgo — статистика</h1>
-    <p class="yg-take" id="takeaway">За <b data-draw="plabel">—</b> Yuvgo получил <b data-draw="kv" data-metric="cash_total" data-bare="1">—</b> UZS живых денег: тарифы — <b data-draw="kv" data-metric="plan_revenue" data-bare="1">—</b>, самомойки — <b data-draw="kv" data-metric="selfwash_cash" data-bare="1">—</b>. Новых пользователей — <b data-draw="kv" data-metric="new_users" data-bare="1">—</b>.</p>
-    <p class="yg-upd" id="upd">Загрузка данных…</p>
-  </header>
+<header class="top">
+  <div class="top-in">
+    <img src="https://admin.yuvgo.uz/logo.png" alt="Yuvgo" width="32" height="32">
+    <h1>Статистика Yuvgo</h1>
+    <p id="upd">Загружаем данные…</p>
+  </div>
+</header>
 
-  <section id="period" aria-label="Период">
-    <div class="yg-prow">
-      <span class="yg-plbl">Период</span>
+<nav class="bar" id="period" aria-label="Период">
+  <div class="bar-in">
+    <div class="seg" role="group" aria-label="Быстрый выбор периода">
       <button type="button" class="yg-chip" data-preset="last7">7 дней</button>
       <button type="button" class="yg-chip" data-preset="last30">30 дней</button>
+      <button type="button" class="yg-chip" data-preset="q">90 дней</button>
       <button type="button" class="yg-chip" data-preset="mtd">Этот месяц</button>
       <button type="button" class="yg-chip" data-preset="prevm">Прошлый месяц</button>
-      <button type="button" class="yg-chip" data-preset="q">90 дней</button>
       <button type="button" class="yg-chip" data-preset="all">Всё время</button>
     </div>
-    <div class="yg-prow">
-      <span class="yg-plbl">Месяц</span>
-      <div class="yg-months" data-draw="months" data-source="daily"></div>
+    <div class="seg months" role="group" aria-label="Месяц" data-draw="months" data-source="daily"></div>
+    <div class="yg-dates" data-draw="dates"></div>
+    <span class="cmp">сравниваем с <span data-draw="pcomp">—</span></span>
+  </div>
+</nav>
+
+<main>
+  <section class="lead" id="takeaway">
+    <div>
+      <p class="lead-k">Живые деньги за <span data-draw="plabel">—</span></p>
+      <p class="lead-v"><span class="dash-skeleton" data-draw="kv" data-metric="cash_total"></span></p>
+      <p class="lead-d"><span class="yg-delta" data-draw="kd" data-metric="cash_total"></span> к предыдущему периоду такой же длины</p>
     </div>
-    <div class="yg-prow">
-      <span class="yg-plbl">Свои даты</span>
-      <div class="yg-dates" data-draw="dates"></div>
-      <span class="yg-pinfo">Сравнение с <b data-draw="pcomp">—</b></span>
-    </div>
+    <div data-draw="split" data-source="period"></div>
   </section>
 
-  <section class="yg-sec" id="kpi-money">
-    <h2>Деньги</h2>
-    <p class="yg-hint">Нажмите на карточку, чтобы увидеть её динамику на графике ниже. Сравнение — с предыдущим периодом той же длины.</p>
-    <div class="yg-grid">
-      <button type="button" class="yg-card" id="k-cash_total" data-metric="cash_total"><span class="yg-lbl">Всего живых денег</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="cash_total"></span><span class="yg-delta" data-draw="kd" data-metric="cash_total"></span></button>
-      <button type="button" class="yg-card" id="k-plan_revenue" data-metric="plan_revenue"><span class="yg-lbl">Выручка тарифов</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_revenue"></span><span class="yg-delta" data-draw="kd" data-metric="plan_revenue"></span></button>
-      <button type="button" class="yg-card" id="k-selfwash_cash" data-metric="selfwash_cash"><span class="yg-lbl">Самомойки: деньги</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="selfwash_cash"></span><span class="yg-delta" data-draw="kd" data-metric="selfwash_cash"></span></button>
-      <button type="button" class="yg-card" id="k-avg_check" data-metric="avg_check"><span class="yg-lbl">Средний чек тарифа</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="avg_check"></span><span class="yg-delta" data-draw="kd" data-metric="avg_check"></span></button>
-    </div>
-  </section>
+  <div class="ledger">
+    <section class="group" id="kpi-money">
+      <h2>Деньги</h2>
+      <button type="button" class="yg-card" data-metric="cash_total"><span class="yg-lbl">Всего живых денег</span><span class="yg-val" data-draw="kv" data-metric="cash_total" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="cash_total"></span></button>
+      <button type="button" class="yg-card" data-metric="plan_revenue"><span class="yg-lbl">Выручка тарифов</span><span class="yg-val" data-draw="kv" data-metric="plan_revenue" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="plan_revenue"></span></button>
+      <button type="button" class="yg-card" data-metric="selfwash_cash"><span class="yg-lbl">Деньги самомоек</span><span class="yg-val" data-draw="kv" data-metric="selfwash_cash" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="selfwash_cash"></span></button>
+      <button type="button" class="yg-card" data-metric="avg_check"><span class="yg-lbl">Средний чек тарифа</span><span class="yg-val" data-draw="kv" data-metric="avg_check" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="avg_check"></span></button>
+    </section>
+    <section class="group" id="kpi-users">
+      <h2>Клиенты и тарифы</h2>
+      <button type="button" class="yg-card" data-metric="new_users"><span class="yg-lbl">Новые пользователи</span><span class="yg-val" data-draw="kv" data-metric="new_users"></span><span class="yg-delta" data-draw="kd" data-metric="new_users"></span></button>
+      <button type="button" class="yg-card" data-metric="users_total"><span class="yg-lbl">Всего пользователей</span><span class="yg-val" data-draw="kv" data-metric="users_total"></span><span class="yg-delta" data-draw="kd" data-metric="users_total"></span></button>
+      <button type="button" class="yg-card" data-metric="plan_n"><span class="yg-lbl">Покупки тарифов</span><span class="yg-val" data-draw="kv" data-metric="plan_n"></span><span class="yg-delta" data-draw="kd" data-metric="plan_n"></span></button>
+      <button type="button" class="yg-card" data-metric="plan_buyers"><span class="yg-lbl">Покупатели тарифов</span><span class="yg-val" data-draw="kv" data-metric="plan_buyers"></span><span class="yg-delta" data-draw="kd" data-metric="plan_buyers"></span></button>
+      <button type="button" class="yg-card" data-metric="plan_conv"><span class="yg-lbl">Успешные оплаты тарифов</span><span class="yg-val" data-draw="kv" data-metric="plan_conv"></span><span class="yg-delta" data-draw="kd" data-metric="plan_conv"></span></button>
+      <button type="button" class="yg-card" data-metric="gifted_subs"><span class="yg-lbl">Подписки без оплаты</span><span class="yg-val" data-draw="kv" data-metric="gifted_subs"></span><span class="yg-delta" data-draw="kd" data-metric="gifted_subs"></span></button>
+      <button type="button" class="yg-card" data-metric="visits_n"><span class="yg-lbl">Визиты по подписке</span><span class="yg-val" data-draw="kv" data-metric="visits_n"></span><span class="yg-delta" data-draw="kd" data-metric="visits_n"></span></button>
+    </section>
+    <section class="group" id="kpi-self">
+      <h2>Самомойки</h2>
+      <button type="button" class="yg-card" data-metric="topups_n"><span class="yg-lbl">Пополнения баланса</span><span class="yg-val" data-draw="kv" data-metric="topups_n"></span><span class="yg-delta" data-draw="kd" data-metric="topups_n"></span></button>
+      <button type="button" class="yg-card" data-metric="topups_sum"><span class="yg-lbl">Сумма пополнений</span><span class="yg-val" data-draw="kv" data-metric="topups_sum" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="topups_sum"></span></button>
+      <button type="button" class="yg-card" data-metric="launches_n"><span class="yg-lbl">Запуски боксов</span><span class="yg-val" data-draw="kv" data-metric="launches_n"></span><span class="yg-delta" data-draw="kd" data-metric="launches_n"></span></button>
+      <button type="button" class="yg-card" data-metric="launches_sum"><span class="yg-lbl">Оборот запусков</span><span class="yg-val" data-draw="kv" data-metric="launches_sum" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="launches_sum"></span></button>
+      <button type="button" class="yg-card" data-metric="launches_card_sum"><span class="yg-lbl">из них картой</span><span class="yg-val" data-draw="kv" data-metric="launches_card_sum" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="launches_card_sum"></span></button>
+      <button type="button" class="yg-card" data-metric="launches_balance_sum"><span class="yg-lbl">из них с баланса</span><span class="yg-val" data-draw="kv" data-metric="launches_balance_sum" data-bare="1"></span><span class="yg-delta" data-draw="kd" data-metric="launches_balance_sum"></span></button>
+    </section>
+  </div>
+  <p class="ledger-note">Суммы в UZS. Справа — изменение к предыдущему периоду такой же длины. Нажмите на строку, чтобы увидеть её по дням.</p>
 
-  <section class="yg-sec" id="kpi-users">
-    <h2>Пользователи и тарифы</h2>
-    <div class="yg-grid">
-      <button type="button" class="yg-card" id="k-new_users" data-metric="new_users"><span class="yg-lbl">Новые пользователи</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="new_users"></span><span class="yg-delta" data-draw="kd" data-metric="new_users"></span></button>
-      <button type="button" class="yg-card" id="k-users_total" data-metric="users_total"><span class="yg-lbl">Всего пользователей (на конец периода)</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="users_total"></span><span class="yg-delta" data-draw="kd" data-metric="users_total"></span></button>
-      <button type="button" class="yg-card" id="k-plan_n" data-metric="plan_n"><span class="yg-lbl">Покупки тарифов</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_n"></span><span class="yg-delta" data-draw="kd" data-metric="plan_n"></span></button>
-      <button type="button" class="yg-card" id="k-plan_buyers" data-metric="plan_buyers"><span class="yg-lbl">Уникальные покупатели тарифов</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_buyers"></span><span class="yg-delta" data-draw="kd" data-metric="plan_buyers"></span></button>
-      <button type="button" class="yg-card" id="k-plan_conv" data-metric="plan_conv"><span class="yg-lbl">Успешность оплат тарифов</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="plan_conv"></span><span class="yg-delta" data-draw="kd" data-metric="plan_conv"></span></button>
-      <button type="button" class="yg-card" id="k-gifted_subs" data-metric="gifted_subs"><span class="yg-lbl">Подписки без оплаты</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="gifted_subs"></span><span class="yg-delta" data-draw="kd" data-metric="gifted_subs"></span></button>
-      <button type="button" class="yg-card" id="k-visits_n" data-metric="visits_n"><span class="yg-lbl">Визиты по подписке</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="visits_n"></span><span class="yg-delta" data-draw="kd" data-metric="visits_n"></span></button>
-    </div>
-  </section>
-
-  <section class="yg-sec" id="kpi-self">
-    <h2>Самомойки</h2>
-    <div class="yg-grid">
-      <button type="button" class="yg-card" id="k-topups_n" data-metric="topups_n"><span class="yg-lbl">Пополнения баланса</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="topups_n"></span><span class="yg-delta" data-draw="kd" data-metric="topups_n"></span></button>
-      <button type="button" class="yg-card" id="k-topups_sum" data-metric="topups_sum"><span class="yg-lbl">Сумма пополнений</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="topups_sum"></span><span class="yg-delta" data-draw="kd" data-metric="topups_sum"></span></button>
-      <button type="button" class="yg-card" id="k-launches_n" data-metric="launches_n"><span class="yg-lbl">Запуски боксов</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_n"></span><span class="yg-delta" data-draw="kd" data-metric="launches_n"></span></button>
-      <button type="button" class="yg-card" id="k-launches_sum" data-metric="launches_sum"><span class="yg-lbl">Оборот запусков</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_sum"></span><span class="yg-delta" data-draw="kd" data-metric="launches_sum"></span></button>
-      <button type="button" class="yg-card" id="k-launches_card_sum" data-metric="launches_card_sum"><span class="yg-lbl">Запуски: оплата картой</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_card_sum"></span><span class="yg-delta" data-draw="kd" data-metric="launches_card_sum"></span></button>
-      <button type="button" class="yg-card" id="k-launches_balance_sum" data-metric="launches_balance_sum"><span class="yg-lbl">Запуски: списано с баланса</span><span class="yg-val dash-skeleton" data-draw="kv" data-metric="launches_balance_sum"></span><span class="yg-delta" data-draw="kd" data-metric="launches_balance_sum"></span></button>
-    </div>
-  </section>
-
-  <section class="yg-sec" id="trend">
+  <section class="sec" id="trend">
     <h2 data-draw="trend-title">—</h2>
-    <p class="yg-hint">По дням, если период до 62 дней, иначе по месяцам. Клик по столбцу месяца открывает этот месяц.</p>
-    <div class="yg-panel"><div class="yg-chart" data-draw="trend" data-source="series"></div></div>
+    <p class="hint">До 62 дней — по дням, длиннее — по месяцам. Нажмите на месяц, чтобы открыть его.</p>
+    <div class="yg-chart" data-draw="trend" data-source="series"></div>
   </section>
 
-  <section class="yg-sec" id="mix">
-    <h2>Из чего складываются деньги</h2>
-    <div class="yg-panel">
-      <div class="yg-legend"><span><i class="yg-sw" data-sw="0"></i>Тарифы</span><span><i class="yg-sw" data-sw="1"></i>Пополнения баланса</span><span><i class="yg-sw" data-sw="2"></i>Запуски картой</span></div>
-      <div class="yg-chart" data-draw="mix" data-source="series"></div>
-    </div>
+  <section class="sec" id="mix">
+    <h2>Состав денег</h2>
+    <div class="yg-legend"><span><i class="yg-sw" data-sw="0"></i>Тарифы</span><span><i class="yg-sw" data-sw="1"></i>Пополнения баланса</span><span><i class="yg-sw" data-sw="2"></i>Запуски картой</span></div>
+    <div class="yg-chart" data-draw="mix" data-source="series"></div>
   </section>
 
-  <div class="yg-row2">
-    <section class="yg-sec" id="plans">
-      <h2>Тарифы за период</h2>
-      <div class="yg-panel yg-tw">
+  <div class="twocol">
+    <section class="sec" id="plans">
+      <h2>Тарифы</h2>
+      <div class="yg-tw">
         <table class="yg-t" data-source="plans_p" data-row-key="plan">
           <thead><tr><th data-field="plan">Тариф</th><th class="n" data-field="purchases">Покупок</th><th class="n" data-field="revenue">Выручка, UZS</th></tr></thead>
           <tbody data-draw="t-plans"></tbody>
@@ -227,12 +207,11 @@ body { padding:16px; font-family:var(--font-anthropic-sans); -webkit-font-smooth
         <p class="yg-empty" data-empty="plans" hidden>За этот период тарифы не покупали.</p>
       </div>
     </section>
-
-    <section class="yg-sec" id="providers">
-      <h2>Оплаты тарифов по платёжкам</h2>
-      <div class="yg-panel yg-tw">
+    <section class="sec" id="providers">
+      <h2>Платёжные системы</h2>
+      <div class="yg-tw">
         <table class="yg-t" data-source="prov_p" data-row-key="provider">
-          <thead><tr><th data-field="provider">Платёжка</th><th class="n" data-field="attempts">Попыток</th><th class="n" data-field="success">Успешно</th><th class="n" data-field="conv">Успешность, %</th><th class="n" data-field="success_sum">Сумма, UZS</th></tr></thead>
+          <thead><tr><th data-field="provider">Система</th><th class="n" data-field="attempts">Попыток</th><th class="n" data-field="success">Успешно</th><th class="n" data-field="conv">%</th><th class="n" data-field="success_sum">Сумма, UZS</th></tr></thead>
           <tbody data-draw="t-prov"></tbody>
         </table>
         <p class="yg-empty" data-empty="prov" hidden>Попыток оплаты тарифов не было.</p>
@@ -240,29 +219,29 @@ body { padding:16px; font-family:var(--font-anthropic-sans); -webkit-font-smooth
     </section>
   </div>
 
-  <section class="yg-sec" id="partners">
-    <h2>Партнёры за период</h2>
-    <div class="yg-panel yg-tw">
+  <section class="sec" id="partners">
+    <h2>Партнёры</h2>
+    <div class="yg-tw">
       <table class="yg-t" data-source="part_p" data-row-key="partner">
-        <thead><tr><th data-field="partner">Партнёр</th><th class="n" data-field="sub_visits">Визиты по подписке</th><th class="n" data-field="launches_n">Запуски самомойки</th><th class="n" data-field="launches_sum">Оборот запусков, UZS</th></tr></thead>
+        <thead><tr><th data-field="partner">Мойка</th><th class="n" data-field="sub_visits">Визиты по подписке</th><th class="n" data-field="launches_n">Запуски самомойки</th><th class="n" data-field="launches_sum">Оборот запусков, UZS</th></tr></thead>
         <tbody data-draw="t-part"></tbody>
       </table>
-      <p class="yg-empty" data-empty="part" hidden>Нет активности партнёров.</p>
+      <p class="yg-empty" data-empty="part" hidden>За этот период активности у партнёров не было.</p>
     </div>
   </section>
 
   <details id="notes">
     <summary>Как считаются показатели</summary>
-    <p>Даты — по времени Ташкента, границы периода включительно. Все суммы в UZS, учтены только успешные оплаты; pending и отменённые не входят. Сравнение — с предыдущим периодом той же длины, идущим сразу перед выбранным.</p>
-    <p><b>Живые деньги</b> — выручка тарифов + пополнения баланса самомоек + запуски боксов, оплаченные картой напрямую. Запуски с баланса не прибавляются: эти деньги уже учтены в пополнениях.</p>
-    <p><b>Успешность оплат тарифов</b> — доля успешных оплат среди всех попыток (одна покупка часто идёт после 1–3 неудачных попыток, чаще всего через Ipak Yo'li).</p>
-    <p><b>Уникальные покупатели</b> считаются по обезличенному номеру покупателя, без телефонов и имён.</p>
-    <p><b>Подписки без оплаты</b> — активные подписки без успешной оплаты того же тарифа в том же месяце (ручная выдача, промо, тесты). В феврале–апреле это в основном тестовый период запуска.</p>
-    <p>Две февральские покупки «Oylik - 10» на 3 000 000 UZS и одна июльская на 1 000 UZS похожи на тестовые оплаты.</p>
-    <p>Данные с 6 февраля 2026. Пополнения баланса — с сентября 2026, запуски боксов — с 19 августа 2026. Источник — admin.yuvgo.uz, данные обновляются автоматически раз в день; текущий день может быть неполным.</p>
+    <p>Даты по времени Ташкента, границы периода включительно. Учтены только успешные оплаты.</p>
+    <p><b>Живые деньги</b> — выручка тарифов, пополнения баланса самомоек и запуски боксов, оплаченные картой. Запуски с баланса не прибавляются: эти деньги уже вошли в пополнения.</p>
+    <p><b>Успешные оплаты тарифов</b> — доля успешных среди всех попыток оплаты. Перед покупкой часто бывает 1–3 неудачные попытки, чаще всего через Ipak Yo'li.</p>
+    <p><b>Покупатели тарифов</b> считаются по обезличенному номеру, без телефонов и имён.</p>
+    <p><b>Подписки без оплаты</b> — активные подписки, для которых в том же месяце нет оплаты того же тарифа: ручная выдача, промо, тесты.</p>
+    <p>Две февральские покупки «Oylik - 10» на 3 000 000 UZS и одна июльская на 1 000 UZS похожи на тестовые.</p>
+    <p>Данные с 6 февраля 2026; пополнения баланса — с сентября, запуски боксов — с 19 августа. Обновляются раз в день из admin.yuvgo.uz, текущий день может быть неполным.</p>
   </details>
-</div>
-</div>
+</main>
+
 <script src="scripts/shim.js"></script>
 <script>
 window.YG = window.YG || { metric: 'cash_total' };
@@ -443,7 +422,7 @@ dash.draw('dates', {
   }
 });
 
-dash.draw('plabel', function (el) { var r = YGU.range(dash.params()); el.textContent = r ? YGU.rangeText(r.from, r.to) + ' (' + r.days + ' дн.)' : '—'; });
+dash.draw('plabel', function (el) { var r = YGU.range(dash.params()); el.textContent = r ? YGU.rangeText(r.from, r.to) + ', ' + r.days + ' ' + (r.days % 10 === 1 && r.days % 100 !== 11 ? 'день' : (r.days % 10 >= 2 && r.days % 10 <= 4 && (r.days % 100 < 10 || r.days % 100 >= 20)) ? 'дня' : 'дней') : '—'; });
 dash.draw('pcomp', function (el) {
   var r = YGU.range(dash.params()), bd = YGU.bounds(); if (!r) { el.textContent = '—'; return; }
   var p = YGU.prev(r); el.textContent = bd && p.to < bd.min ? 'нет данных раньше ' + YGU.dShort(bd.min, true) : YGU.rangeText(p.from, p.to);
@@ -472,15 +451,14 @@ dash.draw('kd', function (el) {
   var k = el.dataset.metric, d = dash.data('period');
   if (d.status !== 'ok' || !d.data) { el.textContent = ''; el.className = 'yg-delta'; return; }
   var row = d.data.filter(function (r) { return r.metric === k; })[0];
-  if (!row || row.prev === null) { el.textContent = 'нет прошлого периода'; el.className = 'yg-delta'; return; }
+  if (!row || row.prev === null) { el.textContent = '—'; el.className = 'yg-delta'; return; }
   var pp = k === 'plan_conv', val = pp ? row.change_abs : row.change_pct;
   var s = document.createElement('span');
   s.setAttribute('data-source', 'period'); s.setAttribute('data-field', pp ? 'change_abs' : 'change_pct'); s.setAttribute('data-where', 'metric=' + YGU.enc(k));
   var t = document.createElement('span');
-  if (val === null) { s.textContent = 'новое'; t.textContent = ' (до этого 0)'; el.className = 'yg-delta'; }
+  if (val === null) { s.textContent = 'было 0'; el.className = 'yg-delta'; }
   else {
-    s.textContent = (val > 0 ? '▲ +' : val < 0 ? '▼ ' : '') + val + (pp ? ' п.п.' : '%');
-    t.textContent = ' к прошлому периоду';
+    s.textContent = (val > 0 ? '+' : val < 0 ? '−' : '') + Math.abs(val) + (pp ? ' п.п.' : '%');
     var good = YGU.NEUTRAL[k] ? 0 : val;
     el.className = 'yg-delta' + (good > 0 ? ' yg-up' : good < 0 ? ' yg-down' : '');
   }
@@ -534,7 +512,7 @@ dash.draw('trend', function (el) {
       svg.append('g').selectAll('rect').data(d.data).join('rect')
         .attr('x', function (r) { return x(r.bucket); }).attr('width', x.bandwidth())
         .attr('y', function (r) { return y(r[k]); }).attr('height', function (r) { return base - y(r[k]); })
-        .attr('rx', Math.min(6, x.bandwidth() / 3)).style('fill', dash.colors[0]);
+        .attr('rx', Math.min(2, x.bandwidth() / 4)).style('fill', dash.colors[0]);
     }
   });
 });
@@ -584,6 +562,28 @@ dash.draw('t-prov', function (el) {
   ], 'prov');
 });
 dash.draw('t-part', function (el) { ygTable(el, 'part_p', 'partner', [{ key: 'partner' }, { key: 'sub_visits', num: 1 }, { key: 'launches_n', num: 1 }, { key: 'launches_sum', num: 1, fmt: money }], 'part'); });
+
+// composition bar under the headline figure
+dash.draw('split', function (el) {
+  var d = dash.data('period');
+  if (d.status !== 'ok' || !d.data || !d.data.length) { el.replaceChildren(); return; }
+  var get = function (k) { var r = d.data.filter(function (x) { return x.metric === k; })[0]; return r ? r.value : 0; };
+  var parts = [['plan_revenue', 'Тарифы', 0], ['topups_sum', 'Пополнения баланса самомоек', 1], ['launches_card_sum', 'Запуски самомоек картой', 2]];
+  var total = parts.reduce(function (s, p) { return s + get(p[0]); }, 0);
+  var bar = document.createElement('div'); bar.className = 'sp-bar'; bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', 'Состав денег: ' + parts.map(function (p) { return p[1] + ' ' + YGU.fmt(get(p[0])) + ' UZS'; }).join(', '));
+  var legend = document.createElement('dl'); legend.className = 'sp-legend';
+  parts.forEach(function (p) {
+    var v = get(p[0]), seg = document.createElement('span');
+    seg.style.flexGrow = total ? v : 1; seg.style.background = dash.colors[p[2]]; if (!v) seg.hidden = true; bar.append(seg);
+    var item = document.createElement('div'), dt = document.createElement('dt'), sw = document.createElement('i'), dd = document.createElement('dd');
+    sw.style.background = dash.colors[p[2]]; dt.append(sw, document.createTextNode(p[1]));
+    var n = document.createElement('span'); n.setAttribute('data-source', 'period'); n.setAttribute('data-field', 'value'); n.setAttribute('data-where', 'metric=' + p[0]); n.textContent = YGU.fmt(v);
+    var sh = document.createElement('small'); sh.textContent = total ? ' ' + Math.round(100 * v / total) + '%' : '';
+    dd.append(n, sh); item.append(dt, dd); legend.append(item);
+  });
+  el.replaceChildren(bar, legend);
+});
 
 dash._boot();
 </script>

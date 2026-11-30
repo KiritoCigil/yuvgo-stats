@@ -65,7 +65,7 @@
       fetch('data/meta.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (m) {
         var el = document.getElementById('upd'); if (!el || !m.updated_at) return;
         var t = new Date(m.updated_at);
-        el.textContent = 'Данные обновлены: ' + t.toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (Ташкент) · обновляются автоматически раз в день';
+        el.textContent = 'Обновлено ' + t.toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' по Ташкенту';
       }).catch(function () {});
       var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(drawAll, 150); });
       render();
