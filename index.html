@@ -181,6 +181,51 @@ details.cq-card b { color:var(--color-fg); }
   @keyframes cq-grow { from { transform:scaleX(.04); } to { transform:none; } }
 }
 @media (max-width: 760px) { .cq-period { position:static; } .cq-head { padding:22px; } .cq-head h1 { font-size:32px; } }
+
+/* ===== flat product skin (overrides) ===== */
+:root { --serif:var(--sans); --r:16px; --edge:#E1E8EF; --soft:#EAF7FD; --fillsoft:#CDEEFB; --color-bg:#F2F5F8; }
+@media (prefers-color-scheme: dark) { :root { --edge:#16365A; --soft:#0E2A4A; --fillsoft:#16466F; --color-bg:#021023; } }
+.cq-ambient { display:none; }
+.cq-card { background:var(--color-panel); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; border:1px solid var(--edge); }
+.cq-card h3 { font-size:15px; font-weight:700; letter-spacing:0; }
+.cq-insight { font-size:12.5px; }
+.cq-tag { background:none; box-shadow:none; padding:0; color:var(--muted); font-size:12px; }
+.cq-head { background:var(--navy); border-color:var(--navy); color:#fff; }
+.cq-head h1 { font-family:var(--sans); font-weight:700; font-size:34px; letter-spacing:-.02em; }
+.cq-head h1 img { box-shadow:none; border-radius:10px; width:40px; height:40px; }
+.cq-head .cq-lede { color:#B7C9D9; }
+.cq-head .cq-lede b { color:#fff; }
+.cq-live { background:none; box-shadow:none; padding:0; color:#8FA7BD; }
+.cq-live i { display:none; }
+.cq-period { box-shadow:0 1px 0 var(--edge); }
+.yg-chip { background:var(--color-panel); box-shadow:inset 0 0 0 1px var(--edge); border-radius:10px; padding:7px 12px; }
+.yg-chip:hover { box-shadow:inset 0 0 0 1px #9FC9E0; }
+.yg-chip.is-on { background:var(--navy); color:#fff; box-shadow:none; font-weight:600; }
+@media (prefers-color-scheme: dark) { .yg-chip.is-on { background:var(--brand); color:#03142A; } .cq-head { background:#0A2140; border-color:var(--edge); } }
+.yg-date input { border-radius:10px; background:var(--color-panel); box-shadow:inset 0 0 0 1px var(--edge); }
+.cq-kpi-ico { display:none; }
+.cq-kpi-label { font-size:13px; }
+.cq-kpi-value { font-family:var(--sans); font-weight:700; font-size:30px; letter-spacing:-.02em; }
+.cq-kpi.sm .cq-kpi-value { font-size:24px; }
+.cq-kpi:hover { border-color:#B9D4E6; }
+.cq-kpi.is-active { box-shadow:0 0 0 2px var(--brand); border-color:var(--brand); }
+.cq-sec-head h2 { font-family:var(--sans); font-weight:700; font-size:20px; letter-spacing:-.01em; }
+.cq-sec-head p { font-size:13px; }
+.cq-ring .pct { font-family:var(--sans); font-weight:700; font-size:34px; }
+.cq-donut .mid { font-family:var(--sans); font-weight:700; font-size:20px; }
+.cq-pill { background:var(--soft); box-shadow:none; border-radius:8px; }
+.cq-pill-fill { background:var(--fillsoft); box-shadow:none; border-radius:8px; }
+.cq-pill-fill.lead { background:var(--brand); box-shadow:none; }
+.cq-track { background:var(--soft); box-shadow:none; height:10px; }
+.cq-fill { background:var(--fillsoft); }
+.cq-fill.lead { background:var(--brand); box-shadow:none; }
+.cq-tip { background:var(--navy); color:#fff; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; border-radius:8px; }
+.cq-tip span { color:#9FB4C8; }
+details.cq-card { background:transparent; border:0; padding:0 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cq-card { animation:none; transition:border-color .15s, box-shadow .15s; }
+  .cq-kpi:hover { transform:none; }
+}
 </style>
 </head>
 <body>
@@ -225,12 +270,12 @@ details.cq-card b { color:var(--color-fg); }
       <span class="cq-kpi-value" data-draw="kv" data-metric="plan_revenue"></span>
       <span class="cq-kpi-note" data-draw="kd-text" data-metric="plan_revenue"></span>
     </button>
-    <button type="button" class="cq-card cq-kpi yg-card" data-metric="selfwash_cash" style="--k: #00D1C1">
+    <button type="button" class="cq-card cq-kpi yg-card" data-metric="selfwash_cash" style="--k: #0A5FA8">
       <span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Деньги самомоек</span>
       <span class="cq-kpi-value" data-draw="kv" data-metric="selfwash_cash"></span>
       <span class="cq-kpi-note" data-draw="kd-text" data-metric="selfwash_cash"></span>
     </button>
-    <button type="button" class="cq-card cq-kpi yg-card" data-metric="new_users" style="--k: #7A8BFF">
+    <button type="button" class="cq-card cq-kpi yg-card" data-metric="new_users" style="--k: #8FDDFB">
       <span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Новые пользователи</span>
       <span class="cq-kpi-value" data-draw="kv" data-metric="new_users"></span>
       <span class="cq-kpi-note" data-draw="kd-text" data-metric="new_users"></span>
@@ -254,10 +299,10 @@ details.cq-card b { color:var(--color-fg); }
   <section class="cq-section" id="clients">
     <div class="cq-sec-head"><h2>Клиенты и тарифы</h2><p>Кто покупает подписку и как проходит оплата.</p></div>
     <div class="cq-bento four">
-      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="users_total" style="--k: #7A8BFF"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Всего пользователей</span><span class="cq-kpi-value" data-draw="kv" data-metric="users_total"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="users_total"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="users_total" style="--k: #8FDDFB"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Всего пользователей</span><span class="cq-kpi-value" data-draw="kv" data-metric="users_total"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="users_total"></span></button>
       <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="plan_buyers" style="--k: var(--brand)"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Покупатели тарифов</span><span class="cq-kpi-value" data-draw="kv" data-metric="plan_buyers"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="plan_buyers"></span></button>
       <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="avg_check" style="--k: #0A5FA8"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Средний чек тарифа</span><span class="cq-kpi-value" data-draw="kv" data-metric="avg_check"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="avg_check"></span></button>
-      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="visits_n" style="--k: #00D1C1"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Визиты по подписке</span><span class="cq-kpi-value" data-draw="kv" data-metric="visits_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="visits_n"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="visits_n" style="--k: #0A5FA8"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Визиты по подписке</span><span class="cq-kpi-value" data-draw="kv" data-metric="visits_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="visits_n"></span></button>
     </div>
     <div class="cq-bento">
       <div class="cq-card span-2" id="plans">
@@ -276,9 +321,9 @@ details.cq-card b { color:var(--color-fg); }
     <div class="cq-sec-head"><h2>Самомойки</h2><p>Пополнения баланса в приложении и запуски боксов.</p></div>
     <div class="cq-bento four">
       <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="topups_sum" style="--k: var(--brand)"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Сумма пополнений</span><span class="cq-kpi-value" data-draw="kv" data-metric="topups_sum"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="topups_sum"></span></button>
-      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="topups_n" style="--k: #7A8BFF"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Пополнений</span><span class="cq-kpi-value" data-draw="kv" data-metric="topups_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="topups_n"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="topups_n" style="--k: #8FDDFB"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Пополнений</span><span class="cq-kpi-value" data-draw="kv" data-metric="topups_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="topups_n"></span></button>
       <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="launches_sum" style="--k: #0A5FA8"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Оборот запусков</span><span class="cq-kpi-value" data-draw="kv" data-metric="launches_sum"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="launches_sum"></span></button>
-      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="launches_n" style="--k: #00D1C1"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Запусков боксов</span><span class="cq-kpi-value" data-draw="kv" data-metric="launches_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="launches_n"></span></button>
+      <button type="button" class="cq-card cq-kpi sm yg-card" data-metric="launches_n" style="--k: #0A5FA8"><span class="cq-kpi-label"><span class="cq-kpi-ico"><i></i></span>Запусков боксов</span><span class="cq-kpi-value" data-draw="kv" data-metric="launches_n"></span><span class="cq-kpi-note" data-draw="kd-text" data-metric="launches_n"></span></button>
     </div>
     <div class="cq-bento">
       <div class="cq-card span-2" id="partners-top">
@@ -546,11 +591,11 @@ dash.draw('kd-text', function (el) {
 dash.draw('ring', function (el) {
   var row = periodRow('plan_conv'); if (!row) { el.replaceChildren(); return; }
   var pct = row.value, svg = svgEl('svg', { viewBox: '0 0 170 170' }), defs = svgEl('defs', {}), lg = svgEl('linearGradient', { id: 'yg-ring-g', x1: '0', y1: '0', x2: '1', y2: '1' });
-  [['0', '#9BE7FF'], ['0.5', '#00BFFE'], ['1', '#0A5FA8']].forEach(function (s) { lg.append(svgEl('stop', { offset: s[0], 'stop-color': s[1] })); }); defs.append(lg);
+  [['0', '#00BFFE'], ['1', '#00BFFE']].forEach(function (s) { lg.append(svgEl('stop', { offset: s[0], 'stop-color': s[1] })); }); defs.append(lg);
   var R = 68, C = 2 * Math.PI * R, len = C * Math.min(100, pct) / 100;
-  var bg = svgEl('circle', { cx: 85, cy: 85, r: R, fill: 'none', 'stroke-width': 16 }); bg.style.stroke = 'var(--pill)';
+  var bg = svgEl('circle', { cx: 85, cy: 85, r: R, fill: 'none', 'stroke-width': 16 }); bg.style.stroke = 'var(--soft)';
   var arc = svgEl('circle', { cx: 85, cy: 85, r: R, fill: 'none', stroke: 'url(#yg-ring-g)', 'stroke-width': 16, 'stroke-linecap': 'round', transform: 'rotate(-90 85 85)' });
-  arc.setAttribute('stroke-dasharray', len + ' ' + C); arc.style.filter = 'drop-shadow(0 6px 12px rgba(0,163,224,.35))';
+  arc.setAttribute('stroke-dasharray', len + ' ' + C); 
   if (MOTION && !ANIM.ring) { arc.animate([{ strokeDasharray: '0 ' + C }, { strokeDasharray: len + ' ' + C }], { duration: 1400, easing: 'cubic-bezier(.2,.8,.2,1)', delay: 250, fill: 'backwards' }); ANIM.ring = 1; }
   var t = svgEl('text', { x: 85, y: 98, 'text-anchor': 'middle', class: 'pct' }); t.style.fill = 'var(--color-fg)';
   var tn = svgEl('tspan', { 'data-source': 'period', 'data-field': 'value', 'data-where': 'metric=plan_conv' }); tn.textContent = String(pct);
@@ -562,7 +607,7 @@ function donut(el, parts, centerTop, centerBottom) {
   var total = parts.reduce(function (s, p) { return s + p.v; }, 0);
   var box = document.createElement('div'); box.className = 'cq-donut';
   var svg = svgEl('svg', { viewBox: '0 0 190 190' }), R = 74, C = 2 * Math.PI * R, off = 0, gap = total ? 4 : 0;
-  var bg = svgEl('circle', { cx: 95, cy: 95, r: R, fill: 'none', 'stroke-width': 22 }); bg.style.stroke = 'var(--pill)'; svg.append(bg);
+  var bg = svgEl('circle', { cx: 95, cy: 95, r: R, fill: 'none', 'stroke-width': 22 }); bg.style.stroke = 'var(--soft)'; svg.append(bg);
   parts.forEach(function (p) {
     if (!total || !p.v) return;
     var L = Math.max(0, C * p.v / total - gap);
