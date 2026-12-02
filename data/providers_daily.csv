@@ -276,3 +276,6 @@ date,provider,attempts,success,success_sum
 2026-11-29,ipakyuli,2,0,0
 2026-11-30,click,1,0,0
 2026-11-30,ipakyuli,1,0,0
+2026-12-01,payme,1,1,499000
+2026-12-01,ipakyuli,2,0,0
+2026-12-01,click,1,1,899000
